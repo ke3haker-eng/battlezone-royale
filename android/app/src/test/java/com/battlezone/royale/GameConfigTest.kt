@@ -7,7 +7,7 @@ class GameConfigTest {
     @Test
     fun versionAndPackage_areConsistent() {
         assertEquals("com.battlezone.royale", BuildConfig.APPLICATION_ID)
-        assertEquals("1.0.3", BuildConfig.VERSION_NAME)
-        assertEquals(4, BuildConfig.VERSION_CODE)
+        assertEquals("1.0.4", BuildConfig.VERSION_NAME)
+        assertEquals(5, BuildConfig.VERSION_CODE)
     }
 }

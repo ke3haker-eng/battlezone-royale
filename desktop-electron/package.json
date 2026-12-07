@@ -1,6 +1,6 @@
 {
   "name": "battlezone-royale",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Battlezone Royale - Offline Tactical Battle Royale",
   "main": "main.js",
   "scripts": {

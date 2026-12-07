@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="app-version" content="1.0.3" />
+<meta name="app-version" content="1.0.4" />
 <meta name="theme-color" content="#0b1118" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/png" href="icons/icon-192.png" />
@@ -127,14 +127,10 @@
   .lobby-footer { margin-top: 8px; display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); }
   .desktop-hints { display: none; }
 
-  /* HUD - Clean Non-Overlapping Shooter Layout */
+  /* HUD */
   #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
   #hud.active { display: block; }
-
-  /* Full-screen touch-look area behind buttons */
-  #lookPad {
-    position: absolute; inset: 0; pointer-events: auto; touch-action: none; z-index: 1;
-  }
+  #lookPad { position: absolute; inset: 0; pointer-events: auto; touch-action: none; z-index: 1; }
 
   .hud-top-left { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; align-items: center; z-index: 5; }
   .pill {
@@ -174,8 +170,9 @@
   }
   .w-slot.active { border-color: var(--accent); background: rgba(245,158,11,0.28); color: #fff; }
 
-  /* Left Movement Joystick */
-  .touch-zone { position: absolute; bottom: 20px; left: 20px; width: 126px; height: 126px; pointer-events: auto; touch-action: none; z-index: 6; }
+  .touch-zone { position: absolute; bottom: 20px; width: 126px; height: 126px; pointer-events: auto; touch-action: none; z-index: 6; }
+  #leftStickZone { left: 20px; }
+  #rightStickZone { right: 20px; display: none; } /* Shown only in Top-Down mode */
   .stick-base { width: 100%; height: 100%; border-radius: 50%; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.22); position: relative; }
   .stick-knob { width: 50px; height: 50px; border-radius: 50%; background: rgba(245,158,11,0.82); border: 2px solid #fff; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 
@@ -186,14 +183,11 @@
     box-shadow: 0 6px 16px rgba(0,0,0,0.45);
   }
 
-  /* Right Shooter Controls (Fire + Scope + Actions cleanly arranged at bottom-right) */
   .shooter-right {
     position: absolute; right: 18px; bottom: 18px; z-index: 6;
     display: flex; align-items: flex-end; gap: 12px; pointer-events: none;
   }
-  .sub-actions {
-    display: grid; grid-template-columns: repeat(2, 46px); gap: 8px; pointer-events: auto;
-  }
+  .sub-actions { display: grid; grid-template-columns: repeat(2, 46px); gap: 8px; pointer-events: auto; }
   .act-btn {
     width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.28);
     background: rgba(11,17,24,0.82); color: #f8fafc; font-size: 0.68rem; font-weight: 800;
@@ -202,9 +196,7 @@
   }
   .act-btn:active { background: rgba(245,158,11,0.5); }
 
-  .fire-col {
-    display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: auto;
-  }
+  .fire-col { display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: auto; }
   #btnScope {
     width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(56,189,248,0.7);
     background: rgba(11,17,24,0.85); color: #38bdf8; font-size: 1.15rem; font-weight: 900;
@@ -218,7 +210,7 @@
     color: #fff; font-size: 1.8rem; display: grid; place-items: center;
     box-shadow: 0 6px 24px rgba(239,68,68,0.55); cursor: pointer; touch-action: none;
   }
-  #btnFire:active, #btnFire.firing { transform: scale(0.93); background: #dc2626; }
+  #btnFire.firing { transform: scale(0.93); background: #dc2626; }
 
   .end-card { width: 100%; max-width: 440px; background: var(--panel); border: 2px solid var(--accent); border-radius: 20px; padding: 24px; text-align: center; }
   .end-card h2 { font-size: 1.6rem; margin-bottom: 6px; color: var(--accent); }
@@ -352,14 +344,13 @@
 
     <div class="lobby-footer">
       <span id="tOfflineBadge">⚡ أوفلاين 100% + مالتي بلاير نقطة اتصال</span>
-      <span>v1.0.3</span>
+      <span>v1.0.4</span>
     </div>
   </div>
 </div>
 
 <!-- IN-GAME HUD -->
 <div id="hud">
-  <!-- Full-screen touch drag pad for rotating camera / aiming -->
   <div id="lookPad"></div>
 
   <div class="hud-top-left">
@@ -382,15 +373,16 @@
   <button id="lootBtn">📦 التقاط</button>
 
   <div class="touch-zone" id="leftStickZone"><div class="stick-base"><div class="stick-knob" id="leftKnob"></div></div></div>
+  <div class="touch-zone" id="rightStickZone"><div class="stick-base"><div class="stick-knob" id="rightKnob"></div></div></div>
 
-  <div class="shooter-right">
-    <div class="sub-actions">
+  <div class="shooter-right" id="shooterRightBox">
+    <div class="sub-actions" id="subActionsBox">
       <button class="act-btn" id="btnHeal">🩹<span id="healCount">2</span></button>
       <button class="act-btn" id="btnGrenade">💣<span id="nadeCount">2</span></button>
       <button class="act-btn" id="btnReload">🔄<span id="ammoCount">0</span></button>
       <button class="act-btn" id="btnSprint">⚡</button>
     </div>
-    <div class="fire-col">
+    <div class="fire-col" id="fireColBox">
       <button id="btnScope">🎯</button>
       <button id="btnFire">🔥</button>
     </div>
@@ -480,6 +472,16 @@
   nameInput.value = localStorage.getItem('bz_name') || ('Soldier_' + Math.floor(100 + Math.random() * 899));
   nameInput.onchange = () => localStorage.setItem('bz_name', nameInput.value.trim() || 'Soldier');
 
+  function updateControlLayoutForView() {
+    const isFpp = viewMode === 'fpp';
+    document.getElementById('lookPad').style.display = isFpp ? 'block' : 'none';
+    document.getElementById('fireColBox').style.display = isFpp ? 'flex' : 'none';
+    document.getElementById('rightStickZone').style.display = isFpp ? 'none' : 'block';
+    const sr = document.getElementById('shooterRightBox');
+    if (isFpp) { sr.style.bottom = '18px'; sr.style.right = '18px'; }
+    else { sr.style.bottom = '162px'; sr.style.right = '16px'; }
+  }
+
   function applyConfig() {
     const t = I18N[lang];
     document.documentElement.lang = lang;
@@ -517,6 +519,7 @@
     document.getElementById('btnReplay').textContent = t.replay;
     document.getElementById('btnShareRes').textContent = t.share;
     document.getElementById('btnBackLobby').textContent = t.lobby;
+    updateControlLayoutForView();
     refreshLobbyStats();
   }
   function refreshLobbyStats() {
@@ -641,8 +644,10 @@
   let camera = { x:0, y:0 };
   let keys = {}, mouse = { x:0, y:0, down:false };
   let leftStick = { active:false, dx:0, dy:0, id:null, cx:0, cy:0 };
-  let lookTouch = { active:false, id:null, lastX:0 };
-  let touchFiring = false, scopeActive = false, sprintActive = false;
+  let rightStick = { active:false, dx:0, dy:0, id:null, cx:0, cy:0 };
+  let lookTouch = { active:false, id:null, lastX:0, lastY:0 };
+  let fireTouch = { active:false, id:null, lastX:0, lastY:0 };
+  let scopeActive = false, sprintActive = false;
   let killFeedArr = [], playerDamageDealt = 0;
   let recoilKick = 0, muzzleFlashTimer = 0, hitMarkerTimer = 0, pendingClientNade = false;
 
@@ -705,7 +710,7 @@
 
   function createFighter(id, name, x, y, isPlayer, netId = null) {
     return {
-      id, netId, name, x, y, vx:0, vy:0, r:17, angle:0,
+      id, netId, name, x, y, vx:0, vy:0, r:17, angle:0, pitch:0,
       hp:100, maxHp:100, armor:0, maxArmor:100,
       isPlayer, alive:true, walkPhase:0,
       weapons:[
@@ -996,7 +1001,6 @@
 
   function drawDetailedLoot3D(screenX, baseY, size, lkind, label) {
     const x = screenX - size / 2, y = baseY - size;
-    // Drop shadow
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.beginPath(); ctx.ellipse(screenX, baseY + 2, size * 0.65, size * 0.22, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -1013,7 +1017,6 @@
       ctx.fillStyle = '#365314'; ctx.beginPath(); ctx.arc(screenX, y + size*0.5, size*0.36, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = '#f59e0b'; ctx.fillRect(screenX - size*0.1, y + size*0.05, size*0.2, size*0.16);
     } else {
-      // Tactical weapon crate
       ctx.fillStyle = '#451a03'; ctx.fillRect(x - size*0.15, y + size*0.25, size*1.3, size*0.62);
       ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.strokeRect(x - size*0.15, y + size*0.25, size*1.3, size*0.62);
       ctx.fillStyle = '#0f172a'; ctx.fillRect(x, y + size*0.46, size, size*0.18);
@@ -1028,15 +1031,14 @@
   }
 
   function drawDetailedSoldier3D(screenX, halfH, scale, e, distToPlayer) {
-    const sh = scale * 1.05, sw = sh * 0.46;
+    const sh = scale * 1.08, sw = sh * 0.46;
     const top = halfH - sh * 0.46;
     const stride = Math.sin(e.walkPhase || 0) * sw * 0.14;
 
-    // Ground shadow
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.beginPath(); ctx.ellipse(screenX, top + sh, sw * 0.65, sw * 0.2, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Boots & Legs (Camo trousers)
+    // Boots & Trousers
     ctx.fillStyle = '#334155';
     ctx.fillRect(screenX - sw * 0.38, top + sh * 0.60, sw * 0.28, sh * 0.34 + stride);
     ctx.fillRect(screenX + sw * 0.10, top + sh * 0.60, sw * 0.28, sh * 0.34 - stride);
@@ -1044,12 +1046,10 @@
     ctx.fillRect(screenX - sw * 0.40, top + sh * 0.90 + stride, sw * 0.32, sh * 0.1);
     ctx.fillRect(screenX + sw * 0.08, top + sh * 0.90 - stride, sw * 0.32, sh * 0.1);
 
-    // Tactical Uniform Torso
+    // Tactical Uniform Torso + Vest
     const suitCol = e.netId ? '#166534' : '#7f1d1d';
     ctx.fillStyle = suitCol;
     ctx.fillRect(screenX - sw * 0.48, top + sh * 0.23, sw * 0.96, sh * 0.40);
-
-    // Armor Plate Carrier & Straps
     ctx.fillStyle = e.armor > 0 ? '#1e293b' : '#3f4a3c';
     ctx.fillRect(screenX - sw * 0.38, top + sh * 0.26, sw * 0.76, sh * 0.32);
     ctx.fillStyle = '#475569';
@@ -1061,7 +1061,7 @@
     ctx.fillRect(screenX - sw * 0.62, top + sh * 0.25, sw * 0.18, sh * 0.28);
     ctx.fillRect(screenX + sw * 0.44, top + sh * 0.25, sw * 0.18, sh * 0.28);
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(screenX - sw * 0.12, top + sh * 0.38, sw * 0.78, sh * 0.07); // rifle across chest
+    ctx.fillRect(screenX - sw * 0.12, top + sh * 0.38, sw * 0.78, sh * 0.07);
 
     // Face & Tactical Helmet + Visor
     ctx.fillStyle = '#d6a985';
@@ -1069,11 +1069,9 @@
     ctx.fillStyle = e.armor > 30 ? '#0f172a' : '#365314';
     ctx.beginPath(); ctx.arc(screenX, top + sh * 0.11, sw * 0.33, Math.PI, 0); ctx.fill();
     ctx.fillRect(screenX - sw * 0.33, top + sh * 0.09, sw * 0.66, sh * 0.06);
-    // Goggles
     ctx.fillStyle = e.netId ? '#38bdf8' : '#f59e0b';
     ctx.fillRect(screenX - sw * 0.22, top + sh * 0.13, sw * 0.44, sh * 0.05);
 
-    // Nametag & HP
     if (distToPlayer < 750) {
       ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
       ctx.fillStyle = e.netId ? '#86efac' : '#fca5a5';
@@ -1086,51 +1084,57 @@
   function drawFirstPersonWeapon(W, H) {
     const curW = player.weapons ? player.weapons[player.slot] : WEAPONS.rifle;
     const wid = curW ? curW.id : 'fists';
-    const bobX = Math.cos((player.walkPhase || 0) * 0.5) * 6;
-    const bobY = Math.abs(Math.sin((player.walkPhase || 0) * 0.5)) * 7 + recoilKick;
+    const bobX = Math.cos((player.walkPhase || 0) * 0.5) * 7;
+    const bobY = Math.abs(Math.sin((player.walkPhase || 0) * 0.5)) * 8 + recoilKick;
 
     if (scopeActive && wid !== 'fists') {
-      // Tactical Scope Overlay
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.fillRect(0, 0, W, H);
-      ctx.save();
-      ctx.beginPath(); ctx.arc(W/2, H/2, Math.min(W, H) * 0.34, 0, Math.PI*2);
-      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 18; ctx.stroke();
-      ctx.restore();
+      ctx.fillStyle = 'rgba(0,0,0,0.52)'; ctx.fillRect(0, 0, W, H);
+      ctx.beginPath(); ctx.arc(W/2, H/2, Math.min(W, H) * 0.35, 0, Math.PI*2);
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 22; ctx.stroke();
       return;
     }
 
     ctx.save();
-    ctx.translate(W * 0.72 + bobX, H * 0.84 + bobY);
+    ctx.translate(W * 0.72 + bobX, H * 0.85 + bobY);
+    ctx.rotate(-0.18); // Perspective angle toward center crosshair!
 
     if (wid === 'fists') {
-      ctx.fillStyle = '#334155'; ctx.fillRect(-10, 10, 65, 80);
-      ctx.fillStyle = '#d6a985'; ctx.beginPath(); ctx.arc(-10, 8, 24, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#334155'; ctx.fillRect(-10, 10, 68, 85);
+      ctx.fillStyle = '#d6a985'; ctx.beginPath(); ctx.arc(-10, 8, 25, 0, Math.PI*2); ctx.fill();
     } else {
-      // Forearm & Tactical Sleeve
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(10, 22, 130, 85);
-      ctx.fillStyle = '#334155'; ctx.fillRect(-10, 6, 48, 70); // grip + glove
+      // Tactical gloved forearm & hand
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(15, 22, 130, 88);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(-10, 8, 46, 72); // Pistol grip
+      ctx.fillStyle = '#d6a985'; ctx.beginPath(); ctx.arc(-28, 12, 14, 0, Math.PI*2); ctx.fill(); // Support hand
 
-      // Rifle / Sniper Receiver & Barrel
-      ctx.fillStyle = '#0f172a';
-      const barrelLen = wid === 'sniper' ? 195 : (wid === 'pistol' ? 95 : 155);
-      ctx.fillRect(-55, -24, barrelLen, 30);
-      ctx.fillStyle = '#475569';
-      ctx.fillRect(-45, -18, barrelLen * 0.6, 8); // upper rail
-      // Magazine
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(2, 6, 22, 42);
-      // Optic / Scope
+      // Receiver & Barrel
+      const bLen = wid === 'sniper' ? 215 : (wid === 'pistol' ? 105 : 175);
+      const bodyGrad = ctx.createLinearGradient(0, -30, 0, 12);
+      bodyGrad.addColorStop(0, '#475569'); bodyGrad.addColorStop(0.5, '#1e293b'); bodyGrad.addColorStop(1, '#020617');
+      ctx.fillStyle = bodyGrad;
+      ctx.fillRect(-68, -26, bLen, 32);
+
+      // Handguard / Picatinny Rail
+      ctx.fillStyle = wid === 'shotgun' ? '#78350f' : '#334155';
+      ctx.fillRect(-60, -18, bLen * 0.55, 16);
+
+      // Curved Magazine
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 6, 22, 46);
+
+      // Holographic / Sniper Scope with glowing lens
       if (wid === 'rifle' || wid === 'sniper') {
-        ctx.fillStyle = '#020617'; ctx.fillRect(-12, -46, 54, 20);
-        ctx.fillStyle = '#38bdf8'; ctx.fillRect(-8, -42, 12, 12); // glowing lens
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(-16, -48, 56, 22);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(-12, -44, 14, 14);
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(-5, -37, 2.5, 0, Math.PI*2); ctx.fill();
       }
-      // Muzzle Flash
+
+      // Muzzle Flash Star
       if (muzzleFlashTimer > 0) {
         ctx.fillStyle = '#fef08a';
-        ctx.beginPath(); ctx.arc(-68, -12, 26, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-78, -12, 28, 0, Math.PI*2); ctx.fill();
         ctx.fillStyle = '#f97316';
-        ctx.beginPath(); ctx.arc(-68, -12, 14, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-78, -12, 15, 0, Math.PI*2); ctx.fill();
       }
     }
     ctx.restore();
@@ -1138,18 +1142,17 @@
 
   function renderFPP(renderEntities, renderBullets, renderLoots, renderZone) {
     const W = canvas.width, H = canvas.height;
-    const halfH = H * 0.5 + Math.sin(player.walkPhase || 0) * 3;
+    const halfH = H * 0.5 + (player.pitch || 0) + Math.sin(player.walkPhase || 0) * 3;
     const isDesert = selectedMap === 'desert';
 
-    // Sky & Distant Mountains
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, halfH);
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(10, halfH));
     skyGrad.addColorStop(0, isDesert ? '#0c4a6e' : '#0f172a');
     skyGrad.addColorStop(1, isDesert ? '#f59e0b' : '#38bdf8');
     ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, W, halfH);
+    ctx.fillRect(0, 0, W, Math.max(0, halfH));
 
-    // Mountain silhouettes
-    ctx.fillStyle = isDesert ? 'rgba(120,70,30,0.45)' : 'rgba(15,23,42,0.5)';
+    // Distant Mountains
+    ctx.fillStyle = isDesert ? 'rgba(120,70,30,0.45)' : 'rgba(15,23,42,0.52)';
     ctx.beginPath(); ctx.moveTo(0, halfH);
     for (let x = 0; x <= W; x += 60) {
       const mh = Math.abs(Math.sin((x * 0.01) + player.angle * 3)) * 48 + 12;
@@ -1157,7 +1160,7 @@
     }
     ctx.lineTo(W, halfH); ctx.closePath(); ctx.fill();
 
-    // Ground with subtle perspective horizon gradient
+    // Ground
     const gndGrad = ctx.createLinearGradient(0, halfH, 0, H);
     gndGrad.addColorStop(0, isDesert ? '#785a32' : '#1b361c');
     gndGrad.addColorStop(1, isDesert ? '#a17c48' : '#2d4f2b');
@@ -1180,15 +1183,10 @@
         const wallH = Math.min(H * 1.4, (H * 56) / corrDist);
         const shade = Math.max(0.22, 1 - corrDist / 1050);
         const stripe = (hit.u < 0.12 || hit.u > 0.88) ? 0.82 : 1.0;
-        if (hit.type === 'wall') {
-          ctx.fillStyle = `rgb(${Math.round(135*shade*stripe)},${Math.round(142*shade*stripe)},${Math.round(154*shade*stripe)})`;
-        } else if (hit.type === 'veh') {
-          ctx.fillStyle = `rgb(${Math.round(75*shade)},${Math.round(115*shade)},${Math.round(42*shade)})`;
-        } else {
-          ctx.fillStyle = `rgb(${Math.round(105*shade)},${Math.round(110*shade)},${Math.round(118*shade)})`;
-        }
+        if (hit.type === 'wall') ctx.fillStyle = `rgb(${Math.round(135*shade*stripe)},${Math.round(142*shade*stripe)},${Math.round(154*shade*stripe)})`;
+        else if (hit.type === 'veh') ctx.fillStyle = `rgb(${Math.round(75*shade)},${Math.round(115*shade)},${Math.round(42*shade)})`;
+        else ctx.fillStyle = `rgb(${Math.round(105*shade)},${Math.round(110*shade)},${Math.round(118*shade)})`;
         ctx.fillRect(i * colW, halfH - wallH / 2, colW + 1, wallH);
-        // Wall top cornice
         ctx.fillStyle = `rgba(15,23,42,${0.45 * shade})`;
         ctx.fillRect(i * colW, halfH - wallH / 2, colW + 1, Math.max(2, wallH * 0.06));
       }
@@ -1228,8 +1226,7 @@
         ctx.beginPath(); ctx.arc(screenX - scale*0.12, halfH - scale * 0.62, scale * 0.36, 0, Math.PI * 2); ctx.fill();
       } else if (s.kind === 'loot') {
         const size = clamp(scale * 0.36, 16, 48);
-        const label = LOOT_NAMES[lang][s.lkind] || s.lkind;
-        drawDetailedLoot3D(screenX, halfH + scale * 0.36, size, s.lkind, label);
+        drawDetailedLoot3D(screenX, halfH + scale * 0.36, size, s.lkind, LOOT_NAMES[lang][s.lkind] || s.lkind);
       } else if (s.kind === 'nade') {
         ctx.fillStyle = '#ef4444';
         ctx.beginPath(); ctx.arc(screenX, halfH + scale * 0.1, Math.max(5, scale * 0.14), 0, Math.PI * 2); ctx.fill();
@@ -1244,7 +1241,6 @@
 
     drawFirstPersonWeapon(W, H);
 
-    // Crosshair
     const cx = W / 2, cy = H / 2;
     ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2;
     ctx.beginPath();
@@ -1359,10 +1355,15 @@
     }
 
     let angle = player ? player.angle : 0;
-    if (player && viewMode === 'top' && (mouse.x || mouse.y)) {
-      angle = Math.atan2((mouse.y + camera.y) - player.y, (mouse.x + camera.x) - player.x);
+    let fire = mouse.down || fireTouch.active;
+    if (viewMode === 'top') {
+      if (rightStick.active && Math.hypot(rightStick.dx, rightStick.dy) > 0.22) {
+        angle = Math.atan2(rightStick.dy, rightStick.dx);
+        if (Math.hypot(rightStick.dx, rightStick.dy) > 0.45) fire = true;
+      } else if (player && (mouse.x || mouse.y)) {
+        angle = Math.atan2((mouse.y + camera.y) - player.y, (mouse.x + camera.x) - player.x);
+      }
     }
-    const fire = mouse.down || touchFiring;
     return { mx, my, angle, fire, sprint: sprintActive || keys['ShiftLeft'] };
   }
 
@@ -1374,7 +1375,7 @@
     muzzleFlashTimer = Math.max(0, muzzleFlashTimer - dt);
     hitMarkerTimer = Math.max(0, hitMarkerTimer - dt);
 
-    if (!player) player = { x:1200, y:600, angle:0, hp:100, armor:0, kills:0, heals:2, nades:2, slot:1, weapons:[{...WEAPONS.fists},{...WEAPONS.rifle,ammo:30,reserve:90},null], alive:true, walkPhase:0 };
+    if (!player) player = { x:1200, y:600, angle:0, pitch:0, hp:100, armor:0, kills:0, heals:2, nades:2, slot:1, weapons:[{...WEAPONS.fists},{...WEAPONS.rifle,ammo:30,reserve:90},null], alive:true, walkPhase:0 };
     const inp = readLocalInput();
     player.angle = inp.angle;
 
@@ -1539,60 +1540,92 @@
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
   canvas.addEventListener('mousemove', e => {
-    if (running && viewMode === 'fpp') player.angle += e.movementX * 0.004;
+    if (running && viewMode === 'fpp' && player) {
+      player.angle += e.movementX * 0.004;
+      player.pitch = clamp((player.pitch || 0) - e.movementY * 0.5, -canvas.height * 0.28, canvas.height * 0.28);
+    }
     mouse.x = e.clientX; mouse.y = e.clientY;
   });
   canvas.addEventListener('mousedown', e => { if (e.button === 2) { scopeActive = !scopeActive; } else mouse.down = true; });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   window.addEventListener('mouseup', () => { mouse.down = false; });
 
-  // Left Movement Stick
-  const stickZone = document.getElementById('leftStickZone'), stickKnob = document.getElementById('leftKnob');
-  stickZone.addEventListener('touchstart', e => {
-    e.preventDefault(); const t = e.changedTouches[0], r = stickZone.getBoundingClientRect();
+  // Dual Sticks + Look Pad + Aim-while-Firing
+  const leftZone = document.getElementById('leftStickZone'), leftKnob = document.getElementById('leftKnob');
+  const rightZone = document.getElementById('rightStickZone'), rightKnob = document.getElementById('rightKnob');
+
+  leftZone.addEventListener('touchstart', e => {
+    e.preventDefault(); const t = e.changedTouches[0], r = leftZone.getBoundingClientRect();
     leftStick.active = true; leftStick.id = t.identifier; leftStick.cx = r.left + r.width/2; leftStick.cy = r.top + r.height/2;
   }, { passive: false });
+
+  rightZone.addEventListener('touchstart', e => {
+    e.preventDefault(); const t = e.changedTouches[0], r = rightZone.getBoundingClientRect();
+    rightStick.active = true; rightStick.id = t.identifier; rightStick.cx = r.left + r.width/2; rightStick.cy = r.top + r.height/2;
+  }, { passive: false });
+
   window.addEventListener('touchmove', e => {
     for (const t of e.changedTouches) {
       if (leftStick.active && t.identifier === leftStick.id) {
         const maxR = 45; let dx = t.clientX - leftStick.cx, dy = t.clientY - leftStick.cy;
         const d = Math.hypot(dx, dy); if (d > maxR) { dx = (dx/d)*maxR; dy = (dy/d)*maxR; }
         leftStick.dx = dx/maxR; leftStick.dy = dy/maxR;
-        stickKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+        leftKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      } else if (rightStick.active && t.identifier === rightStick.id) {
+        const maxR = 45; let dx = t.clientX - rightStick.cx, dy = t.clientY - rightStick.cy;
+        const d = Math.hypot(dx, dy); if (d > maxR) { dx = (dx/d)*maxR; dy = (dy/d)*maxR; }
+        rightStick.dx = dx/maxR; rightStick.dy = dy/maxR;
+        rightKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
       } else if (lookTouch.active && t.identifier === lookTouch.id && player) {
-        const dx = t.clientX - lookTouch.lastX;
-        lookTouch.lastX = t.clientX;
-        player.angle += dx * (scopeActive ? 0.003 : 0.0065);
+        const dx = t.clientX - lookTouch.lastX, dy = t.clientY - lookTouch.lastY;
+        lookTouch.lastX = t.clientX; lookTouch.lastY = t.clientY;
+        const sens = scopeActive ? 0.003 : 0.0065;
+        player.angle += dx * sens;
+        player.pitch = clamp((player.pitch || 0) - dy * 0.85, -canvas.height * 0.28, canvas.height * 0.28);
+      } else if (fireTouch.active && t.identifier === fireTouch.id && player) {
+        // Aim up/down/left/right WHILE holding Fire button!
+        const dx = t.clientX - fireTouch.lastX, dy = t.clientY - fireTouch.lastY;
+        fireTouch.lastX = t.clientX; fireTouch.lastY = t.clientY;
+        const sens = scopeActive ? 0.0035 : 0.007;
+        player.angle += dx * sens;
+        player.pitch = clamp((player.pitch || 0) - dy * 0.85, -canvas.height * 0.28, canvas.height * 0.28);
       }
     }
   }, { passive: false });
+
   const resetTouches = e => {
     for (const t of e.changedTouches) {
       if (leftStick.active && t.identifier === leftStick.id) {
-        leftStick.active = false; leftStick.dx = 0; leftStick.dy = 0;
-        stickKnob.style.transform = 'translate(-50%, -50%)';
+        leftStick.active = false; leftStick.dx = 0; leftStick.dy = 0; leftKnob.style.transform = 'translate(-50%, -50%)';
+      }
+      if (rightStick.active && t.identifier === rightStick.id) {
+        rightStick.active = false; rightStick.dx = 0; rightStick.dy = 0; rightKnob.style.transform = 'translate(-50%, -50%)';
       }
       if (lookTouch.active && t.identifier === lookTouch.id) lookTouch.active = false;
+      if (fireTouch.active && t.identifier === fireTouch.id) {
+        fireTouch.active = false; document.getElementById('btnFire').classList.remove('firing');
+      }
     }
   };
   window.addEventListener('touchend', resetTouches);
   window.addEventListener('touchcancel', resetTouches);
 
-  // Screen Touch-Look Pad (Swipe anywhere on screen to aim/rotate!)
   const lookPad = document.getElementById('lookPad');
   lookPad.addEventListener('touchstart', e => {
-    if (!running) return;
+    if (!running || viewMode !== 'fpp') return;
     const t = e.changedTouches[0];
-    lookTouch.active = true; lookTouch.id = t.identifier; lookTouch.lastX = t.clientX;
+    lookTouch.active = true; lookTouch.id = t.identifier; lookTouch.lastX = t.clientX; lookTouch.lastY = t.clientY;
   }, { passive: true });
 
-  // Dedicated Shooter Fire & Scope Buttons
   const fireBtn = document.getElementById('btnFire');
-  fireBtn.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); touchFiring = true; fireBtn.classList.add('firing'); }, { passive: false });
-  fireBtn.addEventListener('touchend', e => { e.preventDefault(); touchFiring = false; fireBtn.classList.remove('firing'); });
-  fireBtn.addEventListener('touchcancel', () => { touchFiring = false; fireBtn.classList.remove('firing'); });
-  fireBtn.onmousedown = () => { touchFiring = true; fireBtn.classList.add('firing'); };
-  window.addEventListener('mouseup', () => { touchFiring = false; fireBtn.classList.remove('firing'); });
+  fireBtn.addEventListener('touchstart', e => {
+    e.preventDefault(); e.stopPropagation();
+    const t = e.changedTouches[0];
+    fireTouch.active = true; fireTouch.id = t.identifier; fireTouch.lastX = t.clientX; fireTouch.lastY = t.clientY;
+    fireBtn.classList.add('firing');
+  }, { passive: false });
+  fireBtn.onmousedown = () => { fireTouch.active = true; fireBtn.classList.add('firing'); };
+  window.addEventListener('mouseup', () => { fireTouch.active = false; fireBtn.classList.remove('firing'); });
 
   const scopeBtn = document.getElementById('btnScope');
   scopeBtn.addEventListener('touchstart', e => {
@@ -1601,7 +1634,6 @@
   }, { passive: false });
   scopeBtn.onclick = e => { if (e.pointerType !== 'touch') { scopeActive = !scopeActive; scopeBtn.classList.toggle('active', scopeActive); } };
 
-  // Grenade while moving
   const nadeBtn = document.getElementById('btnGrenade');
   const fireNade = e => { e.preventDefault(); e.stopPropagation(); if (mpMode === 'join') pendingClientNade = true; else throwGrenade(player); };
   nadeBtn.addEventListener('touchstart', fireNade, { passive: false });
@@ -1675,7 +1707,7 @@
     document.getElementById('endScreen').classList.remove('active'); document.getElementById('lobbyScreen').classList.add('active');
   };
   document.getElementById('btnShareRes').onclick = () => {
-    const msg = `Battlezone Royale v1.0.3 | Rank: ${document.getElementById('endRank').textContent} | Kills: ${document.getElementById('endKills').textContent}`;
+    const msg = `Battlezone Royale v1.0.4 | Rank: ${document.getElementById('endRank').textContent} | Kills: ${document.getElementById('endKills').textContent}`;
     if (window.AndroidBridge && window.AndroidBridge.copyToClipboard) window.AndroidBridge.copyToClipboard(msg);
     alert(I18N[lang].copied);
   };

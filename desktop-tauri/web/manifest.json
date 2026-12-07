@@ -1,7 +1,7 @@
 {
   "name": "صراع البقاء - Battlezone Royale",
   "short_name": "Battlezone",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "لعبة باتل رويال تكتيكية أوفلاين بالكامل - Offline Tactical Battle Royale",
   "start_url": "./index.html",
   "display": "standalone",
