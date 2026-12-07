@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Unpack ZIP if present and sync web assets
         run: |
@@ -66,8 +68,10 @@ jobs:
     needs: unpack-and-sync
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout latest main
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -107,8 +111,10 @@ jobs:
     needs: unpack-and-sync
     runs-on: windows-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout latest main
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Node.js 20
         uses: actions/setup-node@v4
@@ -139,8 +145,10 @@ jobs:
     needs: unpack-and-sync
     runs-on: windows-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout latest main
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Node.js 20
         uses: actions/setup-node@v4
