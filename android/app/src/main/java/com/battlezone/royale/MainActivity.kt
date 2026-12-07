@@ -26,13 +26,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -47,12 +45,14 @@ import androidx.webkit.ServiceWorkerControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewFeature
 import com.battlezone.royale.bridge.AndroidBridge
+import com.battlezone.royale.net.HotspotServer
 import com.battlezone.royale.ui.theme.BattlezoneTheme
 
 class MainActivity : ComponentActivity() {
 
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var webViewRef: WebView? = null
+    private val hotspotServer = HotspotServer(8765)
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -103,22 +103,13 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                         } else {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .pointerInput(Unit) {
-                                        detectTapGestures(
-                                            onDoubleTap = { /* reserved */ }
-                                        )
-                                    }
-                            ) {
+                            Box(modifier = Modifier.fillMaxSize()) {
                                 GameWebView(
                                     shouldClearCache = shouldClearCache,
                                     lang = lang,
                                     themeMode = themeMode
                                 )
 
-                                // Hidden native settings trigger: long-press top-center logo area (no floating button)
                                 HiddenSettingsTrigger(
                                     onTrigger = { showHiddenSettings = true },
                                     modifier = Modifier
@@ -154,6 +145,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        hotspotServer.stop()
+        super.onDestroy()
     }
 
     private fun hideSystemBars() {
@@ -205,9 +201,10 @@ class MainActivity : ComponentActivity() {
                         allowFileAccess = false
                         allowContentAccess = true
                         mediaPlaybackRequiresUserGesture = false
+                        mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                         cacheMode = WebSettings.LOAD_DEFAULT
                     }
-                    addJavascriptInterface(AndroidBridge(ctx), "AndroidBridge")
+                    addJavascriptInterface(AndroidBridge(ctx, hotspotServer), "AndroidBridge")
                     webViewClient = object : WebViewClient() {
                         override fun shouldInterceptRequest(
                             view: WebView?,
@@ -303,9 +300,9 @@ fun OnboardingScreen(lang: String, onComplete: () -> Unit) {
         Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = if (isAr)
-                "لعبة باتل رويال أوفلاين 100%. يرجى منح الأذونات الاختيارية لتجربة كاملة (الإشعارات، الصوت، الكاميرا، والملفات)."
+                "لعبة باتل رويال أوفلاين 100% + مالتي بلاير عبر نقطة الاتصال. يرجى منح الأذونات الاختيارية لتجربة كاملة."
             else
-                "100% Offline Battle Royale. Please grant optional permissions for notifications, audio, camera, and files.",
+                "100% Offline Battle Royale + Local Hotspot Multiplayer. Please grant optional permissions for the full experience.",
             style = MaterialTheme.typography.bodyMedium
         )
         Spacer(modifier = Modifier.height(24.dp))

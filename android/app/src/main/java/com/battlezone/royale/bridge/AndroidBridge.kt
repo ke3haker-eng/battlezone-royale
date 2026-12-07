@@ -12,12 +12,30 @@ import android.util.Base64
 import android.webkit.JavascriptInterface
 import androidx.core.content.FileProvider
 import com.battlezone.royale.BuildConfig
+import com.battlezone.royale.net.HotspotServer
 import java.io.File
 
-class AndroidBridge(private val context: Context) {
+class AndroidBridge(
+    private val context: Context,
+    private val hotspotServer: HotspotServer
+) {
 
     @JavascriptInterface
     fun getAppVersion(): String = BuildConfig.VERSION_NAME
+
+    @JavascriptInterface
+    fun startHotspotServer(): String = hotspotServer.start()
+
+    @JavascriptInterface
+    fun stopHotspotServer() {
+        hotspotServer.stop()
+    }
+
+    @JavascriptInterface
+    fun getLocalIpAddress(): String = hotspotServer.getLocalIpAddress()
+
+    @JavascriptInterface
+    fun getHotspotClientCount(): Int = hotspotServer.getClientCount()
 
     @JavascriptInterface
     fun copyToClipboard(text: String) {
