@@ -24,8 +24,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -107,14 +105,8 @@ class MainActivity : ComponentActivity() {
                                 GameWebView(
                                     shouldClearCache = shouldClearCache,
                                     lang = lang,
-                                    themeMode = themeMode
-                                )
-
-                                HiddenSettingsTrigger(
-                                    onTrigger = { showHiddenSettings = true },
-                                    modifier = Modifier
-                                        .align(Alignment.TopCenter)
-                                        .size(width = 140.dp, height = 36.dp)
+                                    themeMode = themeMode,
+                                    onOpenSettings = { runOnUiThread { showHiddenSettings = true } }
                                 )
                             }
                         }
@@ -176,7 +168,12 @@ class MainActivity : ComponentActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     @Composable
-    private fun GameWebView(shouldClearCache: Boolean, lang: String, themeMode: String) {
+    private fun GameWebView(
+        shouldClearCache: Boolean,
+        lang: String,
+        themeMode: String,
+        onOpenSettings: () -> Unit
+    ) {
         val context = LocalContext.current
         val assetLoader = remember {
             WebViewAssetLoader.Builder()
@@ -204,7 +201,7 @@ class MainActivity : ComponentActivity() {
                         mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                         cacheMode = WebSettings.LOAD_DEFAULT
                     }
-                    addJavascriptInterface(AndroidBridge(ctx, hotspotServer), "AndroidBridge")
+                    addJavascriptInterface(AndroidBridge(ctx, hotspotServer, onOpenSettings), "AndroidBridge")
                     webViewClient = object : WebViewClient() {
                         override fun shouldInterceptRequest(
                             view: WebView?,
@@ -246,17 +243,6 @@ class MainActivity : ComponentActivity() {
             }
         )
     }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun HiddenSettingsTrigger(onTrigger: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.combinedClickable(
-            onClick = {},
-            onLongClick = onTrigger
-        )
-    )
 }
 
 @Composable

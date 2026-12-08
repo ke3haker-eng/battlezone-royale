@@ -17,11 +17,17 @@ import java.io.File
 
 class AndroidBridge(
     private val context: Context,
-    private val hotspotServer: HotspotServer
+    private val hotspotServer: HotspotServer,
+    private val onOpenSettings: () -> Unit = {}
 ) {
 
     @JavascriptInterface
     fun getAppVersion(): String = BuildConfig.VERSION_NAME
+
+    @JavascriptInterface
+    fun openNativeSettings() {
+        onOpenSettings()
+    }
 
     @JavascriptInterface
     fun startHotspotServer(): String = hotspotServer.start()

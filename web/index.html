@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="app-version" content="1.0.9" />
+<meta name="app-version" content="1.1.0" />
 <meta name="theme-color" content="#0b1118" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/png" href="icons/icon-192.png" />
@@ -111,7 +111,7 @@
   .hud-top-left { position: absolute; top: 8px; left: 10px; display: flex; gap: 6px; align-items: center; z-index: 5; }
   .pill { background: rgba(11, 17, 24, 0.78); border: 1px solid rgba(255,255,255,0.16); border-radius: 9px; padding: 4px 9px; color: #f8fafc; font-size: 0.76rem; font-weight: 800; display: flex; align-items: center; gap: 5px; backdrop-filter: blur(4px); }
   .pill .num { color: var(--accent); font-size: 0.88rem; }
-  .hud-menu-btns { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: auto; z-index: 5; }
+  .hud-menu-btns { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: auto; z-index: 22; }
   .mini-hud-btn { background: rgba(11,17,24,0.82); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 8px; padding: 5px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
   .hud-top-right { position: absolute; top: 8px; right: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; z-index: 5; }
   #minimap { width: 92px; height: 92px; border-radius: 10px; border: 2px solid rgba(245,158,11,0.65); background: rgba(11,17,24,0.85); pointer-events: auto; }
@@ -158,6 +158,7 @@
   #btnFire.firing { transform: scale(0.93); background: #dc2626; }
 
   /* Individual HUD Customizer Mode */
+  #hud.customizing .draggable-hud.selected-hud { outline-color: #38bdf8 !important; box-shadow: 0 0 14px rgba(56,189,248,0.8); }
   #hud.customizing .draggable-hud {
     outline: 2px dashed #f59e0b !important;
     outline-offset: 3px;
@@ -318,7 +319,7 @@
 
     <div class="lobby-footer">
       <span id="tOfflineBadge">WebGL 3D أوفلاين 100% + نقطة اتصال</span>
-      <span>v1.0.9</span>
+      <span>v1.1.0</span>
     </div>
   </div>
 </div>
@@ -353,7 +354,12 @@
   </div>
 
   <div id="customizerBar">
-    <span id="tCustHint" style="font-size:0.78rem;font-weight:800;color:#fde047">اسحب كل زر لوحده لتغيير مكانه</span>
+    <span id="tCustHint" style="font-size:0.74rem;font-weight:800;color:#fde047">اسحب الزر ثم عدّل حجمه</span>
+    <div style="display:flex;align-items:center;gap:5px;">
+      <span id="tSizeLbl" style="font-size:0.72rem;color:#fff">الحجم</span>
+      <input type="range" id="btnSizeSlider" min="0.6" max="1.8" step="0.1" value="1" style="width:76px" />
+      <span id="btnSizeTxt" style="font-size:0.72rem;color:#38bdf8;min-width:28px">1.0x</span>
+    </div>
     <button class="icon-btn" id="btnSaveLayout" style="background:var(--success);color:#052e16;border:none;padding:5px 10px">حفظ</button>
     <button class="icon-btn" id="btnResetLayout" style="padding:5px 10px">إعادة</button>
   </div>
@@ -506,26 +512,34 @@
     };
   });
 
-  // --- Individual Draggable HUD Layout ---
+  // --- Individual Draggable & Resizable HUD Layout ---
   let customizingHud = false;
+  let selectedHudEl = null;
   function loadSavedHudLayout() {
     const saved = JSON.parse(localStorage.getItem('bz_hud_layout_v2') || '{}');
     document.querySelectorAll('.draggable-hud').forEach(el => {
       const id = el.dataset.hudId;
       if (saved[id]) {
-        el.style.left = saved[id].left;
-        el.style.top = saved[id].top;
-        el.style.right = 'auto';
-        el.style.bottom = 'auto';
+        if (saved[id].left && saved[id].top) {
+          el.style.left = saved[id].left; el.style.top = saved[id].top;
+          el.style.right = 'auto'; el.style.bottom = 'auto';
+        }
+        const sc = saved[id].scale || 1;
+        el.dataset.scale = sc;
+        el.style.transform = `scale(${sc})`;
       } else {
         el.style.left = ''; el.style.top = ''; el.style.right = ''; el.style.bottom = '';
+        el.dataset.scale = 1; el.style.transform = '';
       }
     });
   }
   function saveHudLayout() {
     const data = {};
     document.querySelectorAll('.draggable-hud').forEach(el => {
-      if (el.style.left && el.style.top) data[el.dataset.hudId] = { left: el.style.left, top: el.style.top };
+      const sc = +(el.dataset.scale || 1);
+      if ((el.style.left && el.style.top) || sc !== 1) {
+        data[el.dataset.hudId] = { left: el.style.left || '', top: el.style.top || '', scale: sc };
+      }
     });
     localStorage.setItem('bz_hud_layout_v2', JSON.stringify(data));
   }
@@ -1184,6 +1198,18 @@
     engine3d.drawMesh('plane', WORLD/2, 0.4, 507, 0, 0, 0, WORLD, 1, 54, [0.22, 0.25, 0.3]);
     [600, 1800].forEach(bx => engine3d.drawMesh('box', bx, 2.5, 1200, 0, 0, 0, 110, 5, 140, [0.42, 0.45, 0.5], 'brick'));
 
+    // Visible 3D Blue Zone Energy Wall!
+    const segs = 48;
+    const segArc = (Math.PI * 2 * renderZone.r) / segs;
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const zx = renderZone.x + Math.cos(a) * renderZone.r;
+      const zz = renderZone.y + Math.sin(a) * renderZone.r;
+      if (Math.hypot(zx - player.x, zz - player.y) > 1300) continue;
+      const pulseH = 120 + Math.sin(matchTime * 3 + i) * 8;
+      engine3d.drawMesh('box', zx, pulseH / 2, zz, 0, -a, 0, 5, pulseH, segArc * 0.92, [0.08, 0.58, 1.0], null, 0.72);
+    }
+
     for (const c of clouds) engine3d.drawMesh('box', c.x, c.y, c.z, 0, 0, 0, c.sx, 14, c.sz, [0.96, 0.98, 1.0], null, 0.35);
     for (const b of buildings) engine3d.drawMesh('plane', b.x + b.w/2, 0.5, b.y + b.h/2, 0, 0, 0, b.w, 1, b.h, [0.35, 0.35, 0.38]);
 
@@ -1577,13 +1603,28 @@
   document.getElementById('driveBtn').addEventListener('touchstart', e => { if (customizingHud) return; e.preventDefault(); toggleDrive(); }, { passive: false });
   document.getElementById('driveBtn').onclick = () => { if (!customizingHud) toggleDrive(); };
 
-  // Individual Drag & Drop HUD Customizer
+  // Individual Drag & Resize HUD Customizer
   let dragEl = null, dragOffX = 0, dragOffY = 0;
+  const sizeSlider = document.getElementById('btnSizeSlider');
+  const sizeTxt = document.getElementById('btnSizeTxt');
+  sizeSlider.oninput = () => {
+    const v = parseFloat(sizeSlider.value);
+    sizeTxt.textContent = v.toFixed(1) + 'x';
+    if (selectedHudEl) {
+      selectedHudEl.dataset.scale = v;
+      selectedHudEl.style.transform = `scale(${v})`;
+    }
+  };
   document.querySelectorAll('.draggable-hud').forEach(el => {
     const startDrag = (cx, cy, e) => {
       if (!customizingHud) return;
       e.preventDefault(); e.stopPropagation();
       dragEl = el;
+      document.querySelectorAll('.draggable-hud').forEach(x => x.classList.remove('selected-hud'));
+      el.classList.add('selected-hud');
+      selectedHudEl = el;
+      const sc = +(el.dataset.scale || 1);
+      sizeSlider.value = sc; sizeTxt.textContent = sc.toFixed(1) + 'x';
       const rect = el.getBoundingClientRect();
       dragOffX = cx - rect.left; dragOffY = cy - rect.top;
     };
@@ -1607,11 +1648,14 @@
   window.addEventListener('touchend', () => { dragEl = null; });
   window.addEventListener('mouseup', () => { dragEl = null; });
 
-  document.getElementById('hudCustomize').onclick = () => {
+  const toggleCust = e => {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
     customizingHud = !customizingHud;
     document.getElementById('hud').classList.toggle('customizing', customizingHud);
     document.getElementById('customizerBar').classList.toggle('active', customizingHud);
   };
+  document.getElementById('hudCustomize').addEventListener('touchstart', toggleCust, { passive: false });
+  document.getElementById('hudCustomize').onclick = e => { if (e.pointerType !== 'touch') toggleCust(e); };
   document.getElementById('btnSaveLayout').onclick = () => {
     saveHudLayout(); customizingHud = false;
     document.getElementById('hud').classList.remove('customizing');
@@ -1794,16 +1838,27 @@
   document.querySelectorAll('#diffSeg .seg-btn').forEach(b => { b.onclick = () => { document.querySelectorAll('#diffSeg .seg-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); selectedDiff = b.dataset.val; }; });
   document.querySelectorAll('#viewSeg .seg-btn').forEach(b => { b.onclick = () => { document.querySelectorAll('#viewSeg .seg-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); viewMode = b.dataset.val; applyConfig(); }; });
 
-  document.getElementById('hudView').onclick = () => { viewMode = viewMode === 'fpp' ? 'top' : 'fpp'; applyConfig(); };
+  const bindFastBtn = (id, fn) => {
+    const el = document.getElementById(id);
+    el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(); }, { passive: false });
+    el.onclick = e => { if (e.pointerType !== 'touch') fn(); };
+  };
+  bindFastBtn('hudView', () => { viewMode = viewMode === 'fpp' ? 'top' : 'fpp'; applyConfig(); });
+  bindFastBtn('hudSound', () => { soundOn = !soundOn; localStorage.setItem('bz_sound', soundOn ? '1' : '0'); applyConfig(); });
+  bindFastBtn('hudQuit', () => { running = false; customizingHud = false; document.getElementById('hud').classList.remove('active','customizing'); document.getElementById('customizerBar').classList.remove('active'); document.getElementById('lobbyScreen').classList.add('active'); });
   document.getElementById('btnLang').onclick = () => window.setAppConfig(lang === 'ar' ? 'en' : 'ar', null);
   document.getElementById('btnTheme').onclick = () => window.setAppConfig(null, theme === 'dark' ? 'light' : 'dark');
-  document.getElementById('btnSound').onclick = document.getElementById('hudSound').onclick = () => { soundOn = !soundOn; localStorage.setItem('bz_sound', soundOn ? '1' : '0'); applyConfig(); };
+  document.getElementById('btnSound').onclick = () => { soundOn = !soundOn; localStorage.setItem('bz_sound', soundOn ? '1' : '0'); applyConfig(); };
   document.getElementById('btnPlay').onclick = startMatch;
   document.getElementById('btnReplay').onclick = startMatch;
-  document.getElementById('hudQuit').onclick = () => { running = false; customizingHud = false; document.getElementById('hud').classList.remove('active','customizing'); document.getElementById('customizerBar').classList.remove('active'); document.getElementById('lobbyScreen').classList.add('active'); };
+  // Long press lobby logo for hidden Android native settings
+  let logoTimer = null;
+  const brandLogo = document.querySelector('.brand-logo');
+  brandLogo.addEventListener('touchstart', () => { logoTimer = setTimeout(() => { if (window.AndroidBridge && window.AndroidBridge.openNativeSettings) window.AndroidBridge.openNativeSettings(); }, 700); }, { passive: true });
+  brandLogo.addEventListener('touchend', () => clearTimeout(logoTimer));
   document.getElementById('btnBackLobby').onclick = () => { document.getElementById('endScreen').classList.remove('active'); document.getElementById('lobbyScreen').classList.add('active'); };
   document.getElementById('btnShareRes').onclick = () => {
-    const msg = `Battlezone Royale v1.0.9 | Rank: ${document.getElementById('endRank').textContent} | Kills: ${document.getElementById('endKills').textContent}`;
+    const msg = `Battlezone Royale v1.1.0 | Rank: ${document.getElementById('endRank').textContent} | Kills: ${document.getElementById('endKills').textContent}`;
     if (window.AndroidBridge && window.AndroidBridge.copyToClipboard) window.AndroidBridge.copyToClipboard(msg);
     alert(I18N[lang].copied);
   };
