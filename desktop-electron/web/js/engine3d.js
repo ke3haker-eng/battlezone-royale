@@ -99,8 +99,9 @@ window.BZ3D = (() => {
       }
       vec3 n = normalize(vNorm);
       float diff = max(dot(n, normalize(uSunDir)), 0.0);
-      float hemi = n.y * 0.22 + 0.42;
-      vec3 lit = base * (hemi + diff * 0.72 + uEmissive);
+      float hemi = n.y * 0.25 + 0.44;
+      vec3 sunTint = vec3(1.04, 0.98, 0.90);
+      vec3 lit = base * (hemi + diff * 0.80 * sunTint + uEmissive);
       float fog = clamp((vDist - uFogNear) / (uFogFar - uFogNear), 0.0, 1.0);
       vec3 finalCol = mix(lit, uFogColor, fog);
       gl_FragColor = vec4(finalCol, 1.0);
@@ -143,7 +144,7 @@ window.BZ3D = (() => {
         box: this._buildBox(),
         cyl: this._buildCylinder(12),
         sphere: this._buildSphere(12, 10),
-        plane: this._buildGridPlane(24, 48)
+        plane: this._buildGridPlane(32, 64)
       };
       this.textures = {
         grass: this._makeTex('#2f522a', '#1d3819', 'noise'),
@@ -304,10 +305,10 @@ window.BZ3D = (() => {
       Mat4.lookAt(this.view, eye, target, [0, 1, 0]);
       gl.uniformMatrix4fv(this.loc.uProj, false, this.proj);
       gl.uniformMatrix4fv(this.loc.uView, false, this.view);
-      gl.uniform3f(this.loc.uSunDir, 0.55, 0.85, 0.35);
+      gl.uniform3f(this.loc.uSunDir, 0.62, 0.78, 0.42);
       gl.uniform3f(this.loc.uFogColor, skyRgb[0], skyRgb[1], skyRgb[2]);
-      gl.uniform1f(this.loc.uFogNear, 480);
-      gl.uniform1f(this.loc.uFogFar, 1550);
+      gl.uniform1f(this.loc.uFogNear, 540);
+      gl.uniform1f(this.loc.uFogFar, 1720);
     }
 
     beginViewmodel(fovRad) {

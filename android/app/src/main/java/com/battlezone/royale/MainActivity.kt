@@ -161,7 +161,7 @@ class MainActivity : ComponentActivity() {
                     }
                 )
             }
-            WebStorage.getInstance().deleteAllData()
+            // Preserve localStorage across updates
         } catch (_: Exception) {
         }
     }

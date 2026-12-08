@@ -21,12 +21,24 @@ class AndroidBridge(
     private val onOpenSettings: () -> Unit = {}
 ) {
 
+    private val prefs = context.getSharedPreferences("battlezone_user_data", Context.MODE_PRIVATE)
+
     @JavascriptInterface
     fun getAppVersion(): String = BuildConfig.VERSION_NAME
 
     @JavascriptInterface
     fun openNativeSettings() {
         onOpenSettings()
+    }
+
+    @JavascriptInterface
+    fun savePref(key: String, value: String) {
+        prefs.edit().putString(key, value).apply()
+    }
+
+    @JavascriptInterface
+    fun loadPref(key: String): String {
+        return prefs.getString(key, "") ?: ""
     }
 
     @JavascriptInterface

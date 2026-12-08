@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="app-version" content="1.1.0" />
+<meta name="app-version" content="1.1.1" />
 <meta name="theme-color" content="#0b1118" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/png" href="icons/icon-192.png" />
@@ -273,6 +273,16 @@
           <label id="tMaxPLbl">حد اللاعبين: <span id="maxPValTxt" style="color:var(--accent)">30</span></label>
           <input type="range" id="maxPSlider" min="2" max="30" value="30" />
         </div>
+        <div class="option-card">
+          <label id="tTeamLbl">الفريق</label>
+          <div class="seg-row" id="teamSeg">
+            <button class="seg-btn active" data-val="0">Solo</button>
+            <button class="seg-btn" data-val="1">T1</button>
+            <button class="seg-btn" data-val="2">T2</button>
+            <button class="seg-btn" data-val="3">T3</button>
+            <button class="seg-btn" data-val="4">T4</button>
+          </div>
+        </div>
       </div>
 
       <!-- Column 3: Multiplayer Hotspot & Deploy -->
@@ -303,8 +313,10 @@
             <div class="players-list" id="hostPlayersList"></div>
           </div>
           <div class="mp-panel" id="panelJoin">
+            <div id="autoServerList" style="display:flex;flex-direction:column;gap:5px;margin-bottom:6px;"></div>
             <div style="display:flex;gap:6px;align-items:center;">
               <input type="text" id="joinIpInput" class="text-input" value="192.168.43.1" style="margin-bottom:0" />
+              <button class="icon-btn" id="btnScanLan" style="padding:6px 8px;white-space:nowrap">بحث</button>
               <button class="icon-btn" id="btnConnectIp" style="background:var(--info);color:#082f49;border:none;white-space:nowrap">اتصال</button>
             </div>
             <span id="joinStatus" style="font-size:0.72rem;color:var(--muted);display:block;margin-top:4px;"></span>
@@ -319,7 +331,7 @@
 
     <div class="lobby-footer">
       <span id="tOfflineBadge">WebGL 3D أوفلاين 100% + نقطة اتصال</span>
-      <span>v1.1.0</span>
+      <span>v1.1.1</span>
     </div>
   </div>
 </div>
@@ -471,8 +483,8 @@
   };
 
   const LOOT_NAMES = {
-    ar: { pistol:'مسدس P92', shotgun:'شوتجن S12K', rifle:'رشاش M416', sniper:'قناص AWM', medkit:'حقيبة إسعاف', armor:'درع تكتيكي', nade:'قنبلة يدوية' },
-    en: { pistol:'P92 Pistol', shotgun:'S12K Shotgun', rifle:'M416 Rifle', sniper:'AWM Sniper', medkit:'Medkit', armor:'Armor Vest', nade:'Frag Grenade' }
+    ar: { pistol:'مسدس P92', shotgun:'شوتجن S12K', rifle:'رشاش M416', sniper:'قناص AWM', rpg:'قاذف RPG-7', medkit:'حقيبة إسعاف', armor:'درع تكتيكي', nade:'قنبلة يدوية' },
+    en: { pistol:'P92 Pistol', shotgun:'S12K Shotgun', rifle:'M416 Rifle', sniper:'AWM Sniper', rpg:'RPG-7 Launcher', medkit:'Medkit', armor:'Armor Vest', nade:'Frag Grenade' }
   };
 
   function hexToRgb(hex) {
@@ -486,11 +498,16 @@
   let playerColor = localStorage.getItem('bz_char_color') || '#2563eb';
   let botCount = +(localStorage.getItem('bz_bots') ?? 29);
   let maxPlayers = +(localStorage.getItem('bz_maxp') ?? 30);
-  let selectedMap = 'forest', selectedDiff = 'normal', viewMode = 'fpp', mpMode = 'solo';
+  let selectedMap = 'forest', selectedDiff = 'normal', viewMode = 'fpp', mpMode = 'solo', playerTeam = 0;
   const stats = JSON.parse(localStorage.getItem('bz_stats') || '{"matches":0,"wins":0,"kills":0,"best":99}');
   const nameInput = document.getElementById('playerNameInput');
-  nameInput.value = localStorage.getItem('bz_name') || ('Soldier_' + Math.floor(100 + Math.random() * 899));
-  nameInput.onchange = () => localStorage.setItem('bz_name', nameInput.value.trim() || 'Soldier');
+  const savedBridgeName = (window.AndroidBridge && window.AndroidBridge.loadPref) ? window.AndroidBridge.loadPref('bz_name') : '';
+  nameInput.value = savedBridgeName || localStorage.getItem('bz_name') || ('Soldier_' + Math.floor(100 + Math.random() * 899));
+  nameInput.onchange = () => {
+    const nm = nameInput.value.trim() || 'Soldier';
+    localStorage.setItem('bz_name', nm);
+    if (window.AndroidBridge && window.AndroidBridge.savePref) window.AndroidBridge.savePref('bz_name', nm);
+  };
 
   const botsSlider = document.getElementById('botsSlider');
   const maxPSlider = document.getElementById('maxPSlider');
@@ -516,7 +533,8 @@
   let customizingHud = false;
   let selectedHudEl = null;
   function loadSavedHudLayout() {
-    const saved = JSON.parse(localStorage.getItem('bz_hud_layout_v2') || '{}');
+    const bridgeHud = (window.AndroidBridge && window.AndroidBridge.loadPref) ? window.AndroidBridge.loadPref('bz_hud_layout_v2') : '';
+    const saved = JSON.parse(bridgeHud || localStorage.getItem('bz_hud_layout_v2') || '{}');
     document.querySelectorAll('.draggable-hud').forEach(el => {
       const id = el.dataset.hudId;
       if (saved[id]) {
@@ -541,7 +559,9 @@
         data[el.dataset.hudId] = { left: el.style.left || '', top: el.style.top || '', scale: sc };
       }
     });
-    localStorage.setItem('bz_hud_layout_v2', JSON.stringify(data));
+    const jsonHud = JSON.stringify(data);
+    localStorage.setItem('bz_hud_layout_v2', jsonHud);
+    if (window.AndroidBridge && window.AndroidBridge.savePref) window.AndroidBridge.savePref('bz_hud_layout_v2', jsonHud);
   }
 
   function updateControlLayoutForView() {
@@ -659,7 +679,8 @@
     pistol:  { id:'pistol',  name:'P92',   dmg:22, range:480, rate:0.28, spread:0.06, speed:820,  mag:15, pellets:1, color:'#93c5fd', sfx:'shoot_rifle' },
     shotgun: { id:'shotgun', name:'S12K',  dmg:18, range:310, rate:0.72, spread:0.24, speed:760,  mag:8,  pellets:5, color:'#fca5a5', sfx:'shoot_shotgun' },
     rifle:   { id:'rifle',   name:'M416',  dmg:26, range:660, rate:0.12, spread:0.035,speed:980,  mag:30, pellets:1, color:'#fcd34d', sfx:'shoot_rifle' },
-    sniper:  { id:'sniper',  name:'AWM',   dmg:95, range:1150,rate:1.10, spread:0.004,speed:1550, mag:5,  pellets:1, color:'#fde047', sfx:'shoot_sniper' }
+    sniper:  { id:'sniper',  name:'AWM',   dmg:95, range:1150,rate:1.10, spread:0.004,speed:1550, mag:5,  pellets:1, color:'#fde047', sfx:'shoot_sniper' },
+    rpg:     { id:'rpg',     name:'RPG-7', dmg:115,range:950, rate:1.50, spread:0.01, speed:640,  mag:1,  pellets:1, color:'#f97316', sfx:'boom', explosive:true }
   };
 
   const BOT_NAMES = [
@@ -711,7 +732,7 @@
     ws.onerror = () => { if (!isHost) document.getElementById('joinStatus').textContent = I18N[lang].connErr; };
   }
 
-  const WORLD = 2400;
+  const WORLD = 3200;
   const glCanvas = document.getElementById('glCanvas');
   const overlayCanvas = document.getElementById('overlayCanvas');
   const octx = overlayCanvas.getContext('2d');
@@ -723,7 +744,7 @@
   let entities = [], bullets = [], grenades = [], loots = [], particles = [], clouds = [];
   let buildings = [], obstacles = [], vehicles = [];
   let player = null;
-  let zone = { x:1200, y:1200, r:1550, targetX:1200, targetY:1200, targetR:920, phase:1, timer:25, shrinking:false };
+  let zone = { x:1600, y:1600, r:2050, targetX:1200, targetY:1200, targetR:920, phase:1, timer:25, shrinking:false };
   let keys = {}, mouse = { x:0, y:0, down:false };
   let leftStick = { active:false, dx:0, dy:0, id:null, cx:0, cy:0 };
   let rightStick = { active:false, dx:0, dy:0, id:null, cx:0, cy:0 };
@@ -758,7 +779,7 @@
     obstacles = []; buildings = []; vehicles = []; clouds = [];
     for (let i = 0; i < 18; i++) clouds.push({ x:rand(0, WORLD), y:rand(220, 320), z:rand(0, WORLD), sx:rand(90, 170), sz:rand(60, 110) });
 
-    const centers = [[500,500],[1200,460],[1850,540],[600,1450],[1200,1500],[1800,1450],[550,1880],[1250,1880],[1900,1850]];
+    const centers = [[600,600],[1600,520],[2550,620],[700,1950],[1600,2000],[2500,1950],[650,2600],[1650,2620],[2600,2550]];
     centers.forEach(([cx, cy]) => {
       const w = 176, h = 140, t = 14;
       buildings.push({ x: cx - w/2, y: cy - h/2, w, h });
@@ -773,21 +794,22 @@
       spawnLoot(cx + 30, cy - 16, 'armor');
     });
 
-    // 8 Drivable Military Jeeps across the map!
-    [[780,1100,0],[1520,1290,0.2],[1210,820,1.57],[1190,1640,1.4],[520,760,0.5],[1780,780,-0.4],[680,1750,0.8],[1720,1720,2.1]].forEach(([vx, vy, ang], idx) => {
-      vehicles.push({ id:idx, x:vx, y:vy, angle:ang, speed:0, w:74, h:38, driver:null });
+    // Drivable Military Jeeps + Armored Tanks!
+    [[880,1380,0,'jeep'],[1820,1820,0.2,'jeep'],[1610,920,1.57,'jeep'],[1590,2140,1.4,'jeep'],
+     [620,860,0.5,'jeep'],[2380,880,-0.4,'jeep'],[880,2450,0.8,'tank'],[2320,2420,2.1,'tank']].forEach(([vx, vy, ang, kind], idx) => {
+      vehicles.push({ id:idx, x:vx, y:vy, angle:ang, speed:0, w:kind==='tank'?86:76, h:kind==='tank'?48:38, kind, driver:null, passengers:[], cd:0 });
     });
 
     for (let i = 0; i < 75; i++) {
       const x = rand(90, WORLD-90), y = rand(90, WORLD-90);
-      if (Math.abs(y - 1200) < 110) continue;
+      if (Math.abs(y - 1600) < 110) continue;
       obstacles.push({ type: Math.random() < 0.65 ? 'tree' : 'rock', x, y, r: rand(19, 32) });
     }
 
-    const lootTypes = ['pistol','shotgun','rifle','rifle','sniper','medkit','medkit','armor','nade'];
+    const lootTypes = ['pistol','shotgun','rifle','rifle','sniper','rpg','medkit','medkit','armor','nade'];
     for (let i = 0; i < 95; i++) {
       const x = rand(120, WORLD-120), y = rand(120, WORLD-120);
-      if (Math.abs(y - 1200) < 95) continue;
+      if (Math.abs(y - 1600) < 95) continue;
       spawnLoot(x, y, lootTypes[Math.floor(Math.random() * lootTypes.length)]);
     }
   }
@@ -797,7 +819,7 @@
   function createFighter(id, name, x, y, isPlayer, netId = null, customHex = null) {
     const suitRgb = customHex ? hexToRgb(customHex) : (isPlayer ? hexToRgb(playerColor) : (netId ? [0.12, 0.58, 0.25] : [0.72, 0.16, 0.16]));
     return {
-      id, netId, name, x, y, vx:0, vy:0, zPos:0, vz:0, stance:'stand', inVehicle:null,
+      id, netId, team: isPlayer ? playerTeam : 0, name, x, y, vx:0, vy:0, zPos:0, vz:0, stance:'stand', inVehicle:null,
       r:17, angle:0, pitch:0, suitRgb,
       hp:150, maxHp:150, armor:0, maxArmor:100,
       isPlayer, alive:true, walkPhase:0,
@@ -820,7 +842,7 @@
     damageFlash = 0; screenShake = 0;
     entities = []; bullets = []; grenades = []; loots = []; particles = []; killFeedArr = [];
     renderKillFeed(); generateWorld();
-    zone = { x:1200, y:1200, r:1550, targetX:rand(900,1500), targetY:rand(900,1500), targetR:920, phase:1, timer:25, shrinking:false };
+    zone = { x:1600, y:1600, r:2050, targetX:rand(900,1500), targetY:rand(900,1500), targetR:920, phase:1, timer:25, shrinking:false };
 
     player = createFighter(0, nameInput.value.trim() || 'YOU', rand(400, WORLD-400), rand(400, 950), true, myNetId, playerColor);
     entities.push(player);
@@ -914,7 +936,7 @@
       bullets.push({
         x:ent.x+Math.cos(a)*20, y:ent.y+Math.sin(a)*20,
         vx:Math.cos(a)*w.speed, vy:Math.sin(a)*w.speed,
-        dmg:w.dmg, owner:ent, distLeft:w.range, color:w.color
+        dmg:w.dmg, owner:ent, distLeft:w.range, color:w.color, explosive:!!w.explosive
       });
     }
     if (ent.isPlayer) updateHud();
@@ -964,6 +986,7 @@
 
   function damageEntity(target, dmg, attacker) {
     if (!target.alive) return;
+    if (attacker && attacker.id !== target.id && attacker.team > 0 && attacker.team === target.team) return;
     let actual = dmg * (target.stance === 'prone' ? 0.65 : (target.stance === 'crouch' ? 0.85 : 1.0));
     if (target.armor > 0) { const abs = Math.min(target.armor, actual * 0.45); target.armor -= abs; actual -= abs; }
     target.hp -= actual;
@@ -1098,6 +1121,9 @@
       engine3d.drawMesh('cyl', l.x, y + 2.5, l.y, Math.PI/2, rot, 0, 2.2, 8, 2.2, [0.06, 0.08, 0.1]);
     } else if (l.kind === 'shotgun') {
       engine3d.drawMesh('box', l.x, y, l.y, 0, rot, 0, 3.2, 3.5, 17, [0.45, 0.25, 0.12], 'wood');
+    } else if (l.kind === 'rpg') {
+      engine3d.drawMesh('cyl', l.x, y + 1, l.y, Math.PI/2, rot, 0, 3.8, 22, 3.8, [0.22, 0.36, 0.16]);
+      engine3d.drawMesh('sphere', l.x, y + 1, l.y, 0, rot, 0, 5, 5, 6, [0.4, 0.2, 0.1]);
     } else if (l.kind === 'pistol') {
       engine3d.drawMesh('box', l.x, y + 1, l.y, 0, rot, 0, 2.4, 2.6, 9, [0.25, 0.3, 0.35]);
     } else {
@@ -1125,6 +1151,9 @@
       engine3d.drawMesh('box', 0.36 + bobX, ty, tz, rx, ry, 0, 0.14, 0.16, 1.25, [0.14, 0.15, 0.18]);
       engine3d.drawMesh('box', 0.36 + bobX, ty - 0.04, tz + 0.22, rx, ry, 0, 0.15, 0.18, 0.45, [0.46, 0.26, 0.12], 'wood');
       engine3d.drawMesh('box', 0.36 + bobX, ty - 0.06, tz - 0.28, rx, ry, 0, 0.16, 0.12, 0.32, [0.46, 0.26, 0.12], 'wood');
+    } else if (wid === 'rpg') {
+      engine3d.drawMesh('cyl', 0.38 + bobX, ty + 0.04, tz, Math.PI/2 + rx, ry, 0, 0.22, 1.5, 0.22, [0.22, 0.36, 0.16]);
+      engine3d.drawMesh('sphere', 0.38 + bobX, ty + 0.04, tz - 0.82, 0, 0, 0, 0.26, 0.26, 0.32, [0.45, 0.22, 0.1]);
     } else if (wid === 'sniper') {
       engine3d.drawMesh('box', 0.36 + bobX, ty - 0.02, tz, rx, ry, 0, 0.13, 0.16, 1.45, [0.18, 0.32, 0.16]);
       engine3d.drawMesh('cyl', 0.36 + bobX, ty + 0.05, tz - 0.55, Math.PI/2 + rx, ry, 0, 0.06, 0.9, 0.06, [0.08, 0.09, 0.11]);
@@ -1142,16 +1171,17 @@
   }
 
   function drawSoldierMesh3D(e) {
+    const S = 0.82;
     const yaw = -e.angle + Math.PI / 2;
     const stride = Math.sin(e.walkPhase || 0) * 0.35;
     const suit = e.suitRgb || (e.isPlayer ? hexToRgb(playerColor) : (e.netId ? [0.12, 0.58, 0.25] : [0.72, 0.16, 0.16]));
     const yOff = e.zPos || 0;
 
     const lx = Math.cos(e.angle + Math.PI/2) * 4.5, lz = Math.sin(e.angle + Math.PI/2) * 4.5;
-    engine3d.drawMesh('box', e.x + lx, 7 + yOff, e.y + lz, stride, yaw, 0, 5.5, 14, 5.5, [0.2, 0.24, 0.3]);
-    engine3d.drawMesh('box', e.x - lx, 7 + yOff, e.y - lz, -stride, yaw, 0, 5.5, 14, 5.5, [0.2, 0.24, 0.3]);
+    engine3d.drawMesh('box', e.x + lx*S, 7*S + yOff, e.y + lz*S, stride, yaw, 0, 5.5*S, 14*S, 5.5*S, [0.2, 0.24, 0.3]);
+    engine3d.drawMesh('box', e.x - lx*S, 7*S + yOff, e.y - lz*S, -stride, yaw, 0, 5.5*S, 14*S, 5.5*S, [0.2, 0.24, 0.3]);
 
-    engine3d.drawMesh('box', e.x, 21 + yOff, e.y, 0, yaw, 0, 13, 15, 8, suit);
+    engine3d.drawMesh('box', e.x, 21*S + yOff, e.y, 0, yaw, 0, 13*S, 15*S, 8*S, suit);
     if (e.armor > 0) engine3d.drawMesh('box', e.x, 21.5 + yOff, e.y, 0, yaw, 0, 13.8, 12, 9.2, [0.18, 0.22, 0.28]);
     const bx = e.x - Math.cos(e.angle) * 6, bz = e.y - Math.sin(e.angle) * 6;
     engine3d.drawMesh('box', bx, 21 + yOff, bz, 0, yaw, 0, 9, 12, 5, [0.25, 0.3, 0.2]);
@@ -1159,8 +1189,8 @@
     const gx = e.x + Math.cos(e.angle) * 11, gz = e.y + Math.sin(e.angle) * 11;
     engine3d.drawMesh('box', gx, 21 + yOff, gz, 0, yaw, 0, 3, 3.2, 18, [0.08, 0.09, 0.11]);
 
-    engine3d.drawMesh('sphere', e.x, 33 + yOff, e.y, 0, yaw, 0, 8.5, 8.5, 8.5, [0.85, 0.66, 0.52]);
-    engine3d.drawMesh('sphere', e.x, 34.5 + yOff, e.y, 0, yaw, 0, 9.6, 7.2, 9.6, e.armor > 30 ? [0.12, 0.14, 0.18] : [0.22, 0.35, 0.12]);
+    engine3d.drawMesh('sphere', e.x, 33*S + yOff, e.y, 0, yaw, 0, 8.5*S, 8.5*S, 8.5*S, [0.85, 0.66, 0.52]);
+    engine3d.drawMesh('sphere', e.x, 34.5*S + yOff, e.y, 0, yaw, 0, 9.6*S, 7.2*S, 9.6*S, e.armor > 30 ? [0.12, 0.14, 0.18] : [0.22, 0.35, 0.12]);
     const vx = e.x + Math.cos(e.angle) * 4.4, vz = e.y + Math.sin(e.angle) * 4.4;
     engine3d.drawMesh('box', vx, 33.2 + yOff, vz, 0, yaw, 0, 5.5, 2.2, 2.2, e.netId ? [0.2, 0.75, 0.95] : [0.95, 0.62, 0.08], null, 0.4);
   }
@@ -1193,10 +1223,10 @@
     engine3d.beginFrame(eye, target, fov, skyRgb);
 
     engine3d.drawMesh('plane', WORLD/2, 0, WORLD/2, 0, 0, 0, WORLD, 1, WORLD, [1, 1, 1], isDesert ? 'sand' : 'grass');
-    engine3d.drawMesh('plane', WORLD/2, 0.3, 1200, 0, 0, 0, WORLD, 1, 120, [0.15, 0.55, 0.85], 'water', 0.12);
-    engine3d.drawMesh('plane', 1200, 0.4, WORLD/2, 0, 0, 0, 70, 1, WORLD, [0.22, 0.25, 0.3]);
+    engine3d.drawMesh('plane', WORLD/2, 0.3, 1600, 0, 0, 0, WORLD, 1, 120, [0.15, 0.55, 0.85], 'water', 0.12);
+    engine3d.drawMesh('plane', 1600, 0.4, WORLD/2, 0, 0, 0, 70, 1, WORLD, [0.22, 0.25, 0.3]);
     engine3d.drawMesh('plane', WORLD/2, 0.4, 507, 0, 0, 0, WORLD, 1, 54, [0.22, 0.25, 0.3]);
-    [600, 1800].forEach(bx => engine3d.drawMesh('box', bx, 2.5, 1200, 0, 0, 0, 110, 5, 140, [0.42, 0.45, 0.5], 'brick'));
+    [600, 1800].forEach(bx => engine3d.drawMesh('box', bx, 2.5, 1600, 0, 0, 0, 110, 5, 140, [0.42, 0.45, 0.5], 'brick'));
 
     // Visible 3D Blue Zone Energy Wall!
     const segs = 48;
@@ -1224,19 +1254,33 @@
       }
     }
 
-    // 3D Military Vehicles with Wheels & Headlights
+    // Detailed 3D Military Jeeps & Armored Tanks!
     for (const v of vehicles) {
-      if (dist(player, v) > 1100) continue;
+      if (dist(player, v) > 1150) continue;
       const vyaw = -v.angle + Math.PI / 2;
-      engine3d.drawMesh('box', v.x, 12, v.y, 0, vyaw, 0, v.h, 13, v.w, [0.26, 0.38, 0.14]);
-      engine3d.drawMesh('box', v.x, 23, v.y, 0, vyaw, 0, v.h * 0.85, 11, v.w * 0.5, [0.22, 0.32, 0.12]);
-      engine3d.drawMesh('box', v.x, 23, v.y, 0, vyaw, 0, v.h * 0.87, 7, v.w * 0.52, [0.15, 0.25, 0.35]);
-      // 4 Wheels
-      [-1, 1].forEach(sx => [-1, 1].forEach(sz => {
-        const wx = v.x + Math.cos(v.angle)*(sz*22) + Math.cos(v.angle+Math.PI/2)*(sx*18);
-        const wz = v.y + Math.sin(v.angle)*(sz*22) + Math.sin(v.angle+Math.PI/2)*(sx*18);
-        engine3d.drawMesh('cyl', wx, 6, wz, 0, vyaw, Math.PI/2, 12, 6, 12, [0.08, 0.08, 0.09]);
-      }));
+      if (v.kind === 'tank') {
+        engine3d.drawMesh('box', v.x, 12, v.y, 0, vyaw, 0, v.h, 16, v.w, [0.22, 0.28, 0.18]);
+        engine3d.drawMesh('box', v.x, 25, v.y, 0, vyaw, 0, 28, 12, 34, [0.26, 0.34, 0.20]);
+        const bx = v.x + Math.cos(v.angle)*34, bz = v.y + Math.sin(v.angle)*34;
+        engine3d.drawMesh('cyl', bx, 25, bz, Math.PI/2, vyaw, 0, 5.5, 48, 5.5, [0.14, 0.18, 0.12]);
+        [-1, 1].forEach(sx => {
+          const tx = v.x + Math.cos(v.angle+Math.PI/2)*(sx*22), tz = v.y + Math.sin(v.angle+Math.PI/2)*(sx*22);
+          engine3d.drawMesh('box', tx, 8, tz, 0, vyaw, 0, 10, 14, v.w*0.96, [0.1, 0.1, 0.12]);
+        });
+      } else {
+        engine3d.drawMesh('box', v.x, 12, v.y, 0, vyaw, 0, v.h, 12, v.w, [0.25, 0.38, 0.15]);
+        engine3d.drawMesh('box', v.x, 24, v.y, 0, vyaw, 0, v.h*0.86, 12, v.w*0.48, [0.2, 0.3, 0.12]);
+        engine3d.drawMesh('box', v.x, 23, v.y, 0, vyaw, 0, v.h*0.88, 7, v.w*0.50, [0.18, 0.32, 0.45]);
+        const fx = v.x + Math.cos(v.angle)*(v.w*0.5), fz = v.y + Math.sin(v.angle)*(v.w*0.5);
+        engine3d.drawMesh('box', fx, 13, fz, 0, vyaw, 0, v.h*0.7, 4, 3, [1.0, 0.92, 0.55], null, 0.8);
+        const rx = v.x - Math.cos(v.angle)*(v.w*0.5), rz = v.y - Math.sin(v.angle)*(v.w*0.5);
+        engine3d.drawMesh('sphere', rx, 15, rz, 0, vyaw, 0, 11, 11, 5, [0.08, 0.08, 0.1]);
+        [-1, 1].forEach(sx => [-1, 1].forEach(sz => {
+          const wx = v.x + Math.cos(v.angle)*(sz*23) + Math.cos(v.angle+Math.PI/2)*(sx*19);
+          const wz = v.y + Math.sin(v.angle)*(sz*23) + Math.sin(v.angle+Math.PI/2)*(sx*19);
+          engine3d.drawMesh('cyl', wx, 6.5, wz, 0, vyaw, Math.PI/2, 13, 6.5, 13, [0.07, 0.07, 0.09]);
+        }));
+      }
     }
 
     const labels = [];
@@ -1346,7 +1390,7 @@
     const ms = miniCanvas.width, scale = ms / WORLD;
     miniCtx.clearRect(0, 0, ms, ms);
     miniCtx.fillStyle = 'rgba(15,23,34,0.88)'; miniCtx.fillRect(0, 0, ms, ms);
-    miniCtx.fillStyle = 'rgba(3,105,161,0.5)'; miniCtx.fillRect(0, 1140*scale, ms, 120*scale);
+    miniCtx.fillStyle = 'rgba(3,105,161,0.5)'; miniCtx.fillRect(0, 1540*scale, ms, 120*scale);
     miniCtx.strokeStyle = '#38bdf8'; miniCtx.lineWidth = 1.5;
     miniCtx.beginPath(); miniCtx.arc(renderZone.x*scale, renderZone.y*scale, renderZone.r*scale, 0, Math.PI*2); miniCtx.stroke();
     miniCtx.fillStyle = '#f59e0b';
@@ -1451,18 +1495,29 @@
         const inp = readLocalInput();
         if (player.inVehicle) {
           const v = player.inVehicle;
-          v.speed = clamp(v.speed + inp.fwd * 380 * dt, -180, 420);
-          if (Math.abs(inp.fwd) < 0.05) v.speed *= 0.94;
-          v.angle += inp.strafe * (v.speed >= 0 ? 2.4 : -2.4) * dt;
-          v.x = clamp(v.x + Math.cos(v.angle) * v.speed * dt, 40, WORLD - 40);
-          v.y = clamp(v.y + Math.sin(v.angle) * v.speed * dt, 40, WORLD - 40);
-          player.x = v.x; player.y = v.y; player.angle = v.angle;
-          // Run over enemies with Jeep!
-          if (Math.abs(v.speed) > 150) {
-            for (const e of entities) {
-              if (e.alive && !e.isPlayer && dist(v, e) < 38) damageEntity(e, 100, player);
+          if (v.cd > 0) v.cd -= dt;
+          if (v.driver === player) {
+            const maxSpd = v.kind === 'tank' ? 280 : 430;
+            v.speed = clamp(v.speed + inp.fwd * 380 * dt, -170, maxSpd);
+            if (Math.abs(inp.fwd) < 0.05) v.speed *= 0.94;
+            v.angle += inp.strafe * (v.speed >= 0 ? 2.3 : -2.3) * dt;
+            v.x = clamp(v.x + Math.cos(v.angle) * v.speed * dt, 45, WORLD - 45);
+            v.y = clamp(v.y + Math.sin(v.angle) * v.speed * dt, 45, WORLD - 45);
+            const tmp = { x:v.x, y:v.y, r:28 };
+            resolveObstacles(tmp);
+            if (Math.hypot(tmp.x - v.x, tmp.y - v.y) > 0.5) { v.x = tmp.x; v.y = tmp.y; v.speed *= -0.25; }
+            if (v.kind === 'tank' && inp.fire && v.cd <= 0) {
+              v.cd = 1.6; playSfx('boom');
+              bullets.push({ x:v.x+Math.cos(v.angle)*42, y:v.y+Math.sin(v.angle)*42, vx:Math.cos(v.angle)*760, vy:Math.sin(v.angle)*760, dmg:115, owner:player, distLeft:950, explosive:true });
             }
-          }
+            if (Math.abs(v.speed) > 150) {
+              for (const e of entities) {
+                if (e.alive && !e.isPlayer && dist(v, e) < 38) damageEntity(e, 100, player);
+              }
+            }
+          } else if (inp.fire) fireWeapon(player);
+          player.x = v.x; player.y = v.y;
+          if (v.driver === player) player.angle = v.angle;
         } else {
           if (player.zPos > 0 || player.vz !== 0) {
             player.zPos += player.vz * dt; player.vz -= 95 * dt;
@@ -1542,12 +1597,21 @@
         for (let s = 0; s < steps; s++) {
           b.x += sx; b.y += sy; b.distLeft -= Math.hypot(sx, sy);
           if (b.distLeft <= 0 || bulletHitsObstacle(b.x, b.y)) {
-            particles.push({ x:b.x, y:b.y, vx:0, vy:0, life:0.12, maxLife:0.12, r:4, color:[0.95, 0.8, 0.4] });
+            if (b.explosive) {
+              playSfx('boom');
+              for (let p=0;p<12;p++) particles.push({ x:b.x, y:b.y, vx:rand(-180,180), vy:rand(-180,180), life:0.4, maxLife:0.4, r:rand(6,12), color:[1,0.5,0.1] });
+              for (const e of entities) { const d = dist(b, e); if (e.alive && d < 130) damageEntity(e, Math.round(b.dmg*(1-d/130)), b.owner); }
+            } else particles.push({ x:b.x, y:b.y, vx:0, vy:0, life:0.12, maxLife:0.12, r:4, color:[0.95, 0.8, 0.4] });
             hitWall = true; break;
           }
           for (const e of entities) {
             if (e.alive && e.id !== b.owner.id && Math.hypot(b.x - e.x, b.y - e.y) < e.r + 3) {
-              damageEntity(e, b.dmg, b.owner); hitEnt = true; break;
+              if (b.explosive) {
+                playSfx('boom');
+                for (let p=0;p<12;p++) particles.push({ x:b.x, y:b.y, vx:rand(-180,180), vy:rand(-180,180), life:0.4, maxLife:0.4, r:rand(6,12), color:[1,0.5,0.1] });
+                for (const t of entities) { const d = dist(b, t); if (t.alive && d < 130) damageEntity(t, Math.round(b.dmg*(1-d/130)), b.owner); }
+              } else damageEntity(e, b.dmg, b.owner);
+              hitEnt = true; break;
             }
           }
           if (hitEnt) break;
@@ -1589,14 +1653,17 @@
   function toggleDrive() {
     if (!player || !player.alive) return;
     if (player.inVehicle) {
-      player.inVehicle.driver = null;
+      if (player.inVehicle.driver === player) player.inVehicle.driver = null; else player.inVehicle.passengers = player.inVehicle.passengers.filter(p => p !== player);
       player.x += 28;
       player.inVehicle = null;
     } else {
       const vid = +document.getElementById('driveBtn').dataset.vid;
       const v = vehicles.find(x => x.id === vid);
-      if (v && !v.driver) {
-        player.inVehicle = v; v.driver = player; scopeActive = false;
+      if (v) {
+        if (!v.driver) { player.inVehicle = v; v.driver = player; scopeActive = false; }
+        else if (v.passengers.length < 3 && (v.driver.team === player.team || player.team === 0)) {
+          player.inVehicle = v; v.passengers.push(player); scopeActive = false;
+        }
       }
     }
   }
@@ -1828,11 +1895,53 @@
     if (window.AndroidBridge && window.AndroidBridge.copyToClipboard) window.AndroidBridge.copyToClipboard(ip);
     alert(I18N[lang].copied);
   };
+  function scanHotspotServers() {
+    const listEl = document.getElementById('autoServerList');
+    listEl.innerHTML = '<span style="font-size:0.72rem;color:var(--muted)">Scanning Hotspot LAN...</span>';
+    const candidates = ['192.168.43.1', '192.168.49.1', '192.168.137.1', '192.168.1.1'];
+    if (window.AndroidBridge && window.AndroidBridge.getLocalIpAddress) {
+      const myIp = window.AndroidBridge.getLocalIpAddress();
+      if (myIp && myIp.includes('.')) {
+        const prefix = myIp.split('.').slice(0, 3).join('.');
+        if (!candidates.includes(prefix + '.1')) candidates.unshift(prefix + '.1');
+      }
+    }
+    let found = 0;
+    listEl.innerHTML = '';
+    candidates.forEach(ip => {
+      try {
+        const probe = new WebSocket(`ws://${ip}:8765`);
+        const timer = setTimeout(() => { try { probe.close(); } catch(_){} }, 1400);
+        probe.onopen = () => {
+          clearTimeout(timer); probe.close(); found++;
+          const btn = document.createElement('button');
+          btn.className = 'icon-btn';
+          btn.style.cssText = 'background:rgba(34,197,94,0.2);border-color:#22c55e;color:#86efac;width:100%;justify-content:space-between;';
+          btn.textContent = `Server Found: ${ip} - Tap to Join`;
+          btn.onclick = () => { document.getElementById('joinIpInput').value = ip; connectWebSocket(`ws://${ip}:8765`, false); };
+          listEl.appendChild(btn);
+        };
+      } catch (_) {}
+    });
+    setTimeout(() => {
+      if (found === 0 && listEl.children.length === 0) {
+        listEl.innerHTML = '<span style="font-size:0.7rem;color:var(--muted)">No auto-detected server yet. Enter Host IP below.</span>';
+      }
+    }, 1500);
+  }
+  document.getElementById('btnScanLan').onclick = scanHotspotServers;
+  document.getElementById('tabJoin').addEventListener('click', scanHotspotServers);
   document.getElementById('btnConnectIp').onclick = () => {
     const ip = document.getElementById('joinIpInput').value.trim() || '192.168.43.1';
     document.getElementById('joinStatus').textContent = '...';
     connectWebSocket(`ws://${ip}:8765`, false);
   };
+  document.querySelectorAll('#teamSeg .seg-btn').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#teamSeg .seg-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); playerTeam = +b.dataset.val;
+    };
+  });
 
   document.querySelectorAll('#mapSeg .seg-btn').forEach(b => { b.onclick = () => { document.querySelectorAll('#mapSeg .seg-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); selectedMap = b.dataset.val; }; });
   document.querySelectorAll('#diffSeg .seg-btn').forEach(b => { b.onclick = () => { document.querySelectorAll('#diffSeg .seg-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); selectedDiff = b.dataset.val; }; });
@@ -1858,7 +1967,7 @@
   brandLogo.addEventListener('touchend', () => clearTimeout(logoTimer));
   document.getElementById('btnBackLobby').onclick = () => { document.getElementById('endScreen').classList.remove('active'); document.getElementById('lobbyScreen').classList.add('active'); };
   document.getElementById('btnShareRes').onclick = () => {
-    const msg = `Battlezone Royale v1.1.0 | Rank: ${document.getElementById('endRank').textContent} | Kills: ${document.getElementById('endKills').textContent}`;
+    const msg = `Battlezone Royale v1.1.1 | Rank: ${document.getElementById('endRank').textContent} | Kills: ${document.getElementById('endKills').textContent}`;
     if (window.AndroidBridge && window.AndroidBridge.copyToClipboard) window.AndroidBridge.copyToClipboard(msg);
     alert(I18N[lang].copied);
   };
