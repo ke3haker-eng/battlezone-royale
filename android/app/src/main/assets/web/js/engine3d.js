@@ -99,8 +99,8 @@ window.BZ3D = (() => {
       }
       vec3 n = normalize(vNorm);
       float diff = max(dot(n, normalize(uSunDir)), 0.0);
-      float hemi = n.y * 0.2 + 0.35;
-      vec3 lit = base * (hemi + diff * 0.78 + uEmissive);
+      float hemi = n.y * 0.22 + 0.42;
+      vec3 lit = base * (hemi + diff * 0.72 + uEmissive);
       float fog = clamp((vDist - uFogNear) / (uFogFar - uFogNear), 0.0, 1.0);
       vec3 finalCol = mix(lit, uFogColor, fog);
       gl_FragColor = vec4(finalCol, 1.0);
@@ -141,14 +141,14 @@ window.BZ3D = (() => {
       this.view = Mat4.create();
       this.meshes = {
         box: this._buildBox(),
-        cyl: this._buildCylinder(10),
-        sphere: this._buildSphere(10, 8),
-        plane: this._buildPlane(60)
+        cyl: this._buildCylinder(12),
+        sphere: this._buildSphere(12, 10),
+        plane: this._buildGridPlane(24, 48)
       };
       this.textures = {
-        grass: this._makeTex('#2c4c27', '#1e3a1b', 'noise'),
-        sand: this._makeTex('#9e7c4c', '#7a5d34', 'noise'),
-        brick: this._makeTex('#737a84', '#505660', 'brick'),
+        grass: this._makeTex('#2f522a', '#1d3819', 'noise'),
+        sand: this._makeTex('#a68352', '#7d5f35', 'noise'),
+        brick: this._makeTex('#7a828c', '#4f5661', 'brick'),
         wood: this._makeTex('#6b4423', '#4a2e16', 'noise'),
         water: this._makeTex('#0284c7', '#0369a1', 'noise')
       };
@@ -176,8 +176,7 @@ window.BZ3D = (() => {
       const c = document.createElement('canvas');
       c.width = c.height = 128;
       const x = c.getContext('2d');
-      x.fillStyle = c1;
-      x.fillRect(0, 0, 128, 128);
+      x.fillStyle = c1; x.fillRect(0, 0, 128, 128);
       x.fillStyle = c2;
       if (kind === 'brick') {
         for (let y = 0; y < 128; y += 16) {
@@ -186,9 +185,9 @@ window.BZ3D = (() => {
           for (let px = off; px < 128; px += 32) x.fillRect(px, y, 2, 16);
         }
       } else {
-        for (let i = 0; i < 420; i++) {
-          x.globalAlpha = 0.18 + Math.random() * 0.25;
-          x.fillRect(Math.random() * 124, Math.random() * 124, 4 + Math.random() * 6, 4 + Math.random() * 6);
+        for (let i = 0; i < 480; i++) {
+          x.globalAlpha = 0.16 + Math.random() * 0.25;
+          x.fillRect(Math.random() * 124, Math.random() * 124, 3 + Math.random() * 6, 3 + Math.random() * 6);
         }
       }
       const tex = gl.createTexture();
@@ -234,11 +233,24 @@ window.BZ3D = (() => {
       return this._upload(p, n, u, idx);
     }
 
-    _buildPlane(uvScale) {
-      const p = [-0.5,0,0.5, 0.5,0,0.5, 0.5,0,-0.5, -0.5,0,-0.5];
-      const n = [0,1,0, 0,1,0, 0,1,0, 0,1,0];
-      const u = [0,0, uvScale,0, uvScale,uvScale, 0,uvScale];
-      return this._upload(p, n, u, [0,1,2, 0,2,3]);
+    _buildGridPlane(segs, uvScale) {
+      const p = [], n = [], u = [], idx = [];
+      for (let z = 0; z <= segs; z++) {
+        for (let x = 0; x <= segs; x++) {
+          const fx = x / segs - 0.5, fz = z / segs - 0.5;
+          p.push(fx, 0, fz);
+          n.push(0, 1, 0);
+          u.push((x / segs) * uvScale, (z / segs) * uvScale);
+        }
+      }
+      for (let z = 0; z < segs; z++) {
+        for (let x = 0; x < segs; x++) {
+          const a = z * (segs + 1) + x;
+          const b = a + segs + 1;
+          idx.push(a, b, a + 1, b, b + 1, a + 1);
+        }
+      }
+      return this._upload(p, n, u, idx);
     }
 
     _buildCylinder(segs) {
@@ -288,14 +300,14 @@ window.BZ3D = (() => {
       gl.clearColor(skyRgb[0], skyRgb[1], skyRgb[2], 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      Mat4.perspective(this.proj, fovRad, w / Math.max(1, h), 0.25, 1600);
+      Mat4.perspective(this.proj, fovRad, w / Math.max(1, h), 0.25, 1900);
       Mat4.lookAt(this.view, eye, target, [0, 1, 0]);
       gl.uniformMatrix4fv(this.loc.uProj, false, this.proj);
       gl.uniformMatrix4fv(this.loc.uView, false, this.view);
       gl.uniform3f(this.loc.uSunDir, 0.55, 0.85, 0.35);
       gl.uniform3f(this.loc.uFogColor, skyRgb[0], skyRgb[1], skyRgb[2]);
-      gl.uniform1f(this.loc.uFogNear, 280);
-      gl.uniform1f(this.loc.uFogFar, 1150);
+      gl.uniform1f(this.loc.uFogNear, 480);
+      gl.uniform1f(this.loc.uFogFar, 1550);
     }
 
     beginViewmodel(fovRad) {
