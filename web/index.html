@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="app-version" content="1.0.6" />
+<meta name="app-version" content="1.0.7" />
 <meta name="theme-color" content="#0b1118" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/png" href="icons/icon-192.png" />
@@ -33,6 +33,9 @@
   html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, Arial, sans-serif; touch-action: none; }
   #glCanvas, #overlayCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   #overlayCanvas { pointer-events: none; z-index: 2; }
+  svg.ico { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; flex-shrink: 0; }
+  svg.ico-lg { width: 24px; height: 24px; }
+  svg.ico-xl { width: 32px; height: 32px; }
 
   /* Pro Lobby */
   .screen {
@@ -45,18 +48,17 @@
   .screen.active { display: flex; }
 
   .lobby-shell {
-    margin: auto;
-    width: 100%; max-width: 860px; background: var(--panel);
+    margin: auto; width: 100%; max-width: 860px; background: var(--panel);
     border: 1px solid var(--panel-border); border-radius: 18px;
     padding: 14px 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
   }
   .brand-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; }
   .brand-title { display: flex; align-items: center; gap: 10px; }
-  .brand-logo { width: 42px; height: 42px; border-radius: 11px; border: 2px solid var(--accent); background: #111827; display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+  .brand-logo { width: 42px; height: 42px; border-radius: 11px; border: 2px solid var(--accent); background: #111827; color: var(--accent); display: grid; place-items: center; flex-shrink: 0; }
   .brand-title h1 { font-size: 1.12rem; font-weight: 900; letter-spacing: 0.3px; }
   .brand-title p { font-size: 0.72rem; color: var(--muted); }
   .top-actions { display: flex; gap: 6px; }
-  .icon-btn { background: var(--card); border: 1px solid var(--panel-border); color: var(--text); border-radius: 9px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .icon-btn { background: var(--card); border: 1px solid var(--panel-border); color: var(--text); border-radius: 9px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
 
   .lobby-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; align-items: stretch; }
   @media (max-width: 640px) { .lobby-grid { grid-template-columns: 1fr; } }
@@ -71,7 +73,7 @@
   .option-card { background: var(--card); border-radius: 10px; padding: 7px 9px; border: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .option-card label { font-size: 0.72rem; color: var(--muted); font-weight: 800; white-space: nowrap; }
   .seg-row { display: flex; gap: 4px; flex: 1; max-width: 240px; }
-  .seg-btn { flex: 1; padding: 5px 6px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); background: transparent; color: var(--text); font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+  .seg-btn { flex: 1; padding: 5px 6px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); background: transparent; color: var(--text); font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
   .seg-btn.active { background: var(--accent); color: #111827; border-color: var(--accent); }
 
   .right-col { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
@@ -81,9 +83,9 @@
   .mp-panel.active { display: block; }
   .ip-badge { display: inline-flex; align-items: center; gap: 6px; background: #0f172a; color: #38bdf8; padding: 4px 9px; border-radius: 7px; font-family: monospace; font-size: 0.85rem; font-weight: 800; border: 1px solid rgba(56,189,248,0.4); margin: 4px 0; }
   .players-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-  .p-chip { background: rgba(34,197,94,0.18); border: 1px solid rgba(34,197,94,0.45); color: #86efac; padding: 2px 8px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; }
+  .p-chip { background: rgba(34,197,94,0.18); border: 1px solid rgba(34,197,94,0.45); color: #86efac; padding: 2px 8px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
 
-  .play-btn { width: 100%; padding: 12px; border: none; border-radius: 12px; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #111827; font-size: 1.02rem; font-weight: 900; cursor: pointer; box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35); }
+  .play-btn { width: 100%; padding: 12px; border: none; border-radius: 12px; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #111827; font-size: 1rem; font-weight: 900; cursor: pointer; box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
   .play-btn:active { transform: scale(0.98); }
   .lobby-footer { margin-top: 8px; display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); }
 
@@ -95,7 +97,7 @@
   .pill { background: rgba(11, 17, 24, 0.78); border: 1px solid rgba(255,255,255,0.16); border-radius: 9px; padding: 4px 9px; color: #f8fafc; font-size: 0.76rem; font-weight: 800; display: flex; align-items: center; gap: 5px; backdrop-filter: blur(4px); }
   .pill .num { color: var(--accent); font-size: 0.88rem; }
   .hud-menu-btns { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: auto; z-index: 5; }
-  .mini-hud-btn { background: rgba(11,17,24,0.82); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 8px; padding: 4px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+  .mini-hud-btn { background: rgba(11,17,24,0.82); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 8px; padding: 5px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
   .hud-top-right { position: absolute; top: 8px; right: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; z-index: 5; }
   #minimap { width: 92px; height: 92px; border-radius: 10px; border: 2px solid rgba(245,158,11,0.65); background: rgba(11,17,24,0.85); pointer-events: auto; }
   #killFeed { display: flex; flex-direction: column; gap: 3px; align-items: flex-end; max-width: 190px; }
@@ -107,9 +109,9 @@
   .bar-fill { height: 100%; transition: width 0.15s ease; }
   #hpFill { background: linear-gradient(90deg, #ef4444, #22c55e); width: 100%; }
   #armorFill { background: #38bdf8; width: 0%; }
-  .bar-label { font-size: 0.7rem; font-weight: 800; color: #f8fafc; min-width: 30px; text-align: center; }
+  .bar-label { font-size: 0.7rem; font-weight: 800; color: #f8fafc; min-width: 30px; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
   .weapons-row { display: flex; gap: 5px; }
-  .w-slot { background: rgba(11,17,24,0.85); border: 1.5px solid rgba(255,255,255,0.18); color: #e2e8f0; border-radius: 8px; padding: 4px 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer; min-width: 70px; text-align: center; }
+  .w-slot { background: rgba(11,17,24,0.85); border: 1.5px solid rgba(255,255,255,0.18); color: #e2e8f0; border-radius: 8px; padding: 4px 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer; min-width: 70px; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
   .w-slot.active { border-color: var(--accent); background: rgba(245,158,11,0.28); color: #fff; }
 
   .touch-zone { position: absolute; bottom: 18px; width: 120px; height: 120px; pointer-events: auto; touch-action: none; z-index: 6; }
@@ -118,25 +120,22 @@
   .stick-base { width: 100%; height: 100%; border-radius: 50%; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.22); position: relative; }
   .stick-knob { width: 48px; height: 48px; border-radius: 50%; background: rgba(245,158,11,0.84); border: 2px solid #fff; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 
-  #lootBtn { position: absolute; left: 16px; bottom: 150px; pointer-events: auto; display: none; z-index: 7; padding: 7px 13px; border-radius: 10px; background: rgba(34,197,94,0.95); color: #052e16; font-weight: 900; font-size: 0.8rem; border: 2px solid #fff; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.45); }
+  #lootBtn { position: absolute; left: 16px; bottom: 150px; pointer-events: auto; display: none; z-index: 7; padding: 7px 13px; border-radius: 10px; background: rgba(34,197,94,0.95); color: #052e16; font-weight: 900; font-size: 0.8rem; border: 2px solid #fff; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.45); align-items: center; gap: 5px; }
 
-  /* Stance bar on left above stick */
-  .stance-bar {
-    position: absolute; left: 148px; bottom: 18px; z-index: 6; display: flex; gap: 6px; pointer-events: auto;
-  }
-  .act-btn { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.28); background: rgba(11,17,24,0.84); color: #f8fafc; font-size: 0.68rem; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; }
+  .stance-bar { position: absolute; left: 148px; bottom: 18px; z-index: 6; display: flex; gap: 6px; pointer-events: auto; }
+  .act-btn { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.28); background: rgba(11,17,24,0.84); color: #f8fafc; font-size: 0.65rem; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; touch-action: manipulation; }
   .act-btn.active { border-color: var(--accent); background: rgba(245,158,11,0.35); }
 
   .shooter-right { position: absolute; right: 16px; bottom: 16px; z-index: 6; display: flex; align-items: flex-end; gap: 10px; pointer-events: none; }
   .sub-actions { display: grid; grid-template-columns: repeat(2, 44px); gap: 7px; pointer-events: auto; }
   .fire-col { display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: auto; }
-  #btnScope { width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(56,189,248,0.75); background: rgba(11,17,24,0.85); color: #38bdf8; font-size: 1.1rem; font-weight: 900; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+  #btnScope { width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(56,189,248,0.75); background: rgba(11,17,24,0.85); color: #38bdf8; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
   #btnScope.active { background: rgba(56,189,248,0.38); color: #fff; }
-  #btnFire { width: 78px; height: 78px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.85); background: radial-gradient(circle, rgba(239,68,68,0.92), rgba(185,28,28,0.92)); color: #fff; font-size: 1.7rem; display: grid; place-items: center; box-shadow: 0 6px 24px rgba(239,68,68,0.55); cursor: pointer; touch-action: none; }
+  #btnFire { width: 78px; height: 78px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.85); background: radial-gradient(circle, rgba(239,68,68,0.92), rgba(185,28,28,0.92)); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 24px rgba(239,68,68,0.55); cursor: pointer; touch-action: none; }
   #btnFire.firing { transform: scale(0.93); background: #dc2626; }
 
   .end-card { margin: auto; width: 100%; max-width: 440px; background: var(--panel); border: 2px solid var(--accent); border-radius: 20px; padding: 24px; text-align: center; }
-  .end-card h2 { font-size: 1.6rem; margin-bottom: 6px; color: var(--accent); }
+  .end-card h2 { font-size: 1.5rem; margin-bottom: 6px; color: var(--accent); display: flex; align-items: center; justify-content: center; gap: 8px; }
   .end-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
 </style>
 </head>
@@ -145,21 +144,27 @@
 <canvas id="glCanvas"></canvas>
 <canvas id="overlayCanvas"></canvas>
 
-<!-- PRO LOBBY SCREEN -->
+<!-- PRO LOBBY SCREEN (100% SVG, ZERO EMOJIS) -->
 <div id="lobbyScreen" class="screen active">
   <div class="lobby-shell">
     <div class="brand-header">
       <div class="brand-title">
-        <div class="brand-logo">🎯</div>
+        <div class="brand-logo">
+          <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        </div>
         <div>
           <h1 id="tTitle">صراع البقاء 3D</h1>
           <p id="tSubtitle">محرك WebGL 3D حقيقي • أوفلاين + نقطة اتصال</p>
         </div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" id="btnSound">🔊</button>
+        <button class="icon-btn" id="btnSound">
+          <svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+        </button>
         <button class="icon-btn" id="btnLang">EN</button>
-        <button class="icon-btn" id="btnTheme">☀️</button>
+        <button class="icon-btn" id="btnTheme">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
       </div>
     </div>
 
@@ -201,9 +206,18 @@
       <div class="right-col">
         <div class="mp-box">
           <div class="mp-tabs">
-            <button class="seg-btn active" data-mode="solo" id="tabSolo">🎮 فردي</button>
-            <button class="seg-btn" data-mode="host" id="tabHost">📡 فتح سيرفر</button>
-            <button class="seg-btn" data-mode="join" id="tabJoin">🔗 دخول سيرفر</button>
+            <button class="seg-btn active" data-mode="solo" id="tabSolo">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>فردي</span>
+            </button>
+            <button class="seg-btn" data-mode="host" id="tabHost">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+              <span>فتح سيرفر</span>
+            </button>
+            <button class="seg-btn" data-mode="join" id="tabJoin">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <span>دخول سيرفر</span>
+            </button>
           </div>
           <div class="mp-panel active" id="panelSolo">
             <span style="color:var(--muted)">معركة أوفلاين ضد 29 مقاتلاً ذكياً 3D بدون إنترنت.</span>
@@ -223,31 +237,44 @@
             <span id="joinStatus" style="font-size:0.72rem;color:var(--muted);display:block;margin-top:4px;"></span>
           </div>
         </div>
-        <button class="play-btn" id="btnPlay">🪂 ابدأ القتال 3D الآن</button>
+        <button class="play-btn" id="btnPlay">
+          <svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor"/></svg>
+          <span id="tPlayLbl">ابدأ القتال 3D الآن</span>
+        </button>
       </div>
     </div>
 
     <div class="lobby-footer">
-      <span id="tOfflineBadge">⚡ WebGL 3D أوفلاين 100% + نقطة اتصال</span>
-      <span>v1.0.6</span>
+      <span id="tOfflineBadge">WebGL 3D أوفلاين 100% + نقطة اتصال</span>
+      <span>v1.0.7</span>
     </div>
   </div>
 </div>
 
-<!-- IN-GAME HUD -->
+<!-- IN-GAME HUD (100% SVG, ZERO EMOJIS) -->
 <div id="hud">
   <div id="lookPad"></div>
 
   <div class="hud-top-left">
     <div class="pill"><span id="tAliveLbl">الباقون</span> <span class="num" id="hudAlive">30</span></div>
     <div class="pill"><span id="tKillLbl">قتل</span> <span class="num" id="hudKills">0</span></div>
-    <div class="pill">⏱️ <span class="num" id="hudZone">30s</span></div>
+    <div class="pill">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span class="num" id="hudZone">30s</span>
+    </div>
   </div>
 
   <div class="hud-menu-btns">
-    <button class="mini-hud-btn" id="hudView">👁️ 1P</button>
-    <button class="mini-hud-btn" id="hudSound">🔊</button>
-    <button class="mini-hud-btn" id="hudQuit">✖</button>
+    <button class="mini-hud-btn" id="hudView">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span id="hudViewTxt">1P</span>
+    </button>
+    <button class="mini-hud-btn" id="hudSound">
+      <svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+    </button>
+    <button class="mini-hud-btn" id="hudQuit">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
   </div>
 
   <div class="hud-top-right">
@@ -255,29 +282,53 @@
     <div id="killFeed"></div>
   </div>
 
-  <button id="lootBtn">📦 التقاط</button>
+  <button id="lootBtn" style="display:none">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    <span id="lootTxt">التقاط</span>
+  </button>
 
   <div class="touch-zone" id="leftStickZone"><div class="stick-base"><div class="stick-knob" id="leftKnob"></div></div></div>
 
-  <!-- Jump, Crouch, Prone -->
+  <!-- Jump, Crouch, Prone SVG Buttons -->
   <div class="stance-bar">
-    <button class="act-btn" id="btnJump">🦘</button>
-    <button class="act-btn" id="btnCrouch">🧎</button>
-    <button class="act-btn" id="btnProne">🛌</button>
+    <button class="act-btn" id="btnJump" title="Jump">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+    <button class="act-btn" id="btnCrouch" title="Crouch">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.5"/><path d="M9 11h6l-2 5 3 4M9 11l-2 5h4"/></svg>
+    </button>
+    <button class="act-btn" id="btnProne" title="Prone">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="14" r="2.5"/><path d="M8 15h12M14 15l3 3"/></svg>
+    </button>
   </div>
 
   <div class="touch-zone" id="rightStickZone"><div class="stick-base"><div class="stick-knob" id="rightKnob"></div></div></div>
 
   <div class="shooter-right" id="shooterRightBox">
     <div class="sub-actions">
-      <button class="act-btn" id="btnHeal">🩹<span id="healCount">2</span></button>
-      <button class="act-btn" id="btnGrenade">💣<span id="nadeCount">2</span></button>
-      <button class="act-btn" id="btnReload">🔄<span id="ammoCount">0</span></button>
-      <button class="act-btn" id="btnSprint">⚡</button>
+      <button class="act-btn" id="btnHeal">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <span id="healCount">3</span>
+      </button>
+      <button class="act-btn" id="btnGrenade">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path d="M12 8V5l3-2"/></svg>
+        <span id="nadeCount">2</span>
+      </button>
+      <button class="act-btn" id="btnReload">
+        <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span id="ammoCount">0</span>
+      </button>
+      <button class="act-btn" id="btnSprint">
+        <svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </button>
     </div>
     <div class="fire-col" id="fireColBox">
-      <button id="btnScope">🎯</button>
-      <button id="btnFire">🔥</button>
+      <button id="btnScope">
+        <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      </button>
+      <button id="btnFire">
+        <svg class="ico ico-xl" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+      </button>
     </div>
   </div>
 
@@ -286,10 +337,13 @@
       <span class="bar-label" id="hpText">150</span>
       <div class="bar-wrap"><div class="bar-fill" id="hpFill"></div></div>
       <div class="bar-wrap" style="width:65px"><div class="bar-fill" id="armorFill"></div></div>
-      <span class="bar-label" id="armorText">🛡️0</span>
+      <span class="bar-label">
+        <svg class="ico" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/></svg>
+        <span id="armorText">0</span>
+      </span>
     </div>
     <div class="weapons-row">
-      <button class="w-slot active" data-slot="0">👊</button>
+      <button class="w-slot active" data-slot="0">Melee</button>
       <button class="w-slot" data-slot="1">-</button>
       <button class="w-slot" data-slot="2">-</button>
     </div>
@@ -299,7 +353,7 @@
 <!-- END MATCH SCREEN -->
 <div id="endScreen" class="screen">
   <div class="end-card">
-    <h2 id="endTitle">🏆 نصر ساحق!</h2>
+    <h2 id="endTitle">نصر ساحق!</h2>
     <p id="endSub" style="color:var(--muted);font-size:0.9rem"></p>
     <div class="end-stats">
       <div class="stat-box"><div class="val" id="endRank">#1</div><div class="lbl" id="tEndRank">المركز</div></div>
@@ -308,10 +362,10 @@
       <div class="stat-box"><div class="val" id="endTime">0s</div><div class="lbl" id="tEndTime">البقاء</div></div>
     </div>
     <div style="display:flex;gap:10px;">
-      <button class="play-btn" id="btnReplay" style="flex:2">🔄 العب مجدداً</button>
-      <button class="icon-btn" id="btnShareRes" style="flex:1">📋 مشاركة</button>
+      <button class="play-btn" id="btnReplay" style="flex:2">العب مجدداً</button>
+      <button class="icon-btn" id="btnShareRes" style="flex:1">مشاركة</button>
     </div>
-    <button class="icon-btn" id="btnBackLobby" style="width:100%;margin-top:10px">🏠 اللوبي</button>
+    <button class="icon-btn" id="btnBackLobby" style="width:100%;margin-top:10px">اللوبي</button>
   </div>
 </div>
 
@@ -327,12 +381,12 @@
       mapLbl:'الخريطة', forest:'الوادي', desert:'الصحراء',
       diffLbl:'الصعوبة', easy:'سهل', norm:'متوسط', hard:'صعب',
       viewLbl:'الكاميرا', viewFpp:'شخص أول', viewTop:'علوي 3D',
-      play:'🪂 ابدأ القتال 3D الآن', offline:'⚡ WebGL 3D أوفلاين 100% + نقطة اتصال',
-      alive:'الباقون', kill:'قتل', pickup:'📦 التقاط', reloading:'جاري التلقيم...',
-      winTitle:'🏆 نصر ساحق! دجاجة العشاء!', loseTitle:'💀 تم إقصاؤك!',
+      play:'ابدأ القتال 3D الآن', offline:'WebGL 3D أوفلاين 100% + نقطة اتصال',
+      alive:'الباقون', kill:'قتل', pickup:'التقاط', reloading:'جاري التلقيم...',
+      winTitle:'نصر ساحق! دجاجة العشاء!', loseTitle:'تم إقصاؤك!',
       winSub:'كنت آخر ناجٍ في ساحة المعركة!', loseSub:'حاول مجدداً وتجنب المنطقة الزرقاء!',
-      rank:'المركز', dmg:'الضرر', time:'البقاء', replay:'🔄 العب مجدداً', share:'📋 مشاركة', lobby:'🏠 اللوبي',
-      copied:'تم النسخ!', connected:'متصل! بانتظار المضيف'
+      rank:'المركز', dmg:'الضرر', time:'البقاء', replay:'العب مجدداً', share:'مشاركة', lobby:'اللوبي',
+      copied:'تم النسخ!', connected:'متصل! بانتظار المضيف', connErr:'تعذر الاتصال'
     },
     en: {
       title:'Battlezone Royale 3D', subtitle:'True WebGL 3D Engine • Offline + Hotspot LAN',
@@ -340,12 +394,12 @@
       mapLbl:'Map', forest:'Valley', desert:'Desert',
       diffLbl:'Difficulty', easy:'Easy', norm:'Normal', hard:'Hard',
       viewLbl:'Camera', viewFpp:'1st Person', viewTop:'Top-Down 3D',
-      play:'🪂 Drop Into 3D Battle', offline:'⚡ 100% Offline WebGL 3D + Hotspot',
-      alive:'Alive', kill:'Kills', pickup:'📦 Loot', reloading:'Reloading...',
-      winTitle:'🏆 WINNER! CHICKEN DINNER!', loseTitle:'💀 ELIMINATED!',
+      play:'Drop Into 3D Battle', offline:'100% Offline WebGL 3D + Hotspot',
+      alive:'Alive', kill:'Kills', pickup:'Loot', reloading:'Reloading...',
+      winTitle:'WINNER! CHICKEN DINNER!', loseTitle:'ELIMINATED!',
       winSub:'You are the last survivor standing!', loseSub:'Gear up faster and stay inside the safe zone!',
-      rank:'Rank', dmg:'Damage', time:'Survived', replay:'🔄 Play Again', share:'📋 Share', lobby:'🏠 Lobby',
-      copied:'Copied!', connected:'Connected! Waiting for host'
+      rank:'Rank', dmg:'Damage', time:'Survived', replay:'Play Again', share:'Share', lobby:'Lobby',
+      copied:'Copied!', connected:'Connected! Waiting for host', connErr:'Connection failed'
     }
   };
 
@@ -370,7 +424,7 @@
     document.getElementById('rightStickZone').style.display = isFpp ? 'none' : 'block';
     const sr = document.getElementById('shooterRightBox');
     if (isFpp) { sr.style.bottom = '16px'; sr.style.right = '16px'; }
-    else { sr.style.bottom = '18px'; sr.style.right = '148px'; } // Never overlaps Kill Feed!
+    else { sr.style.bottom = '18px'; sr.style.right = '148px'; }
   }
 
   function applyConfig() {
@@ -379,10 +433,9 @@
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.body.classList.toggle('light-theme', theme === 'light');
     document.getElementById('btnLang').textContent = lang === 'ar' ? 'EN' : 'AR';
-    document.getElementById('btnTheme').textContent = theme === 'light' ? '🌙' : '☀️';
-    document.getElementById('btnSound').textContent = soundOn ? '🔊' : '🔇';
-    document.getElementById('hudSound').textContent = soundOn ? '🔊' : '🔇';
-    document.getElementById('hudView').textContent = viewMode === 'fpp' ? '👁️ 1P' : '👁️ 3D';
+    document.getElementById('btnSound').style.opacity = soundOn ? '1' : '0.45';
+    document.getElementById('hudSound').style.opacity = soundOn ? '1' : '0.45';
+    document.getElementById('hudViewTxt').textContent = viewMode === 'fpp' ? '1P' : '3D';
     document.getElementById('tTitle').textContent = t.title;
     document.getElementById('tSubtitle').textContent = t.subtitle;
     document.getElementById('tMatches').textContent = t.matches;
@@ -399,7 +452,7 @@
     document.getElementById('tViewLbl').textContent = t.viewLbl;
     document.getElementById('tViewFpp').textContent = t.viewFpp;
     document.getElementById('tViewTop').textContent = t.viewTop;
-    document.getElementById('btnPlay').textContent = t.play;
+    document.getElementById('tPlayLbl').textContent = t.play;
     document.getElementById('tOfflineBadge').textContent = t.offline;
     document.getElementById('tAliveLbl').textContent = t.alive;
     document.getElementById('tKillLbl').textContent = t.kill;
@@ -468,11 +521,11 @@
   }
 
   const WEAPONS = {
-    fists:   { id:'fists',   name:'👊',   dmg:20, range:44,  rate:0.38, spread:0.2,  speed:0,    mag:0,  pellets:1, color:'#cbd5e1', sfx:'hit' },
-    pistol:  { id:'pistol',  name:'P92',  dmg:22, range:480, rate:0.28, spread:0.06, speed:820,  mag:15, pellets:1, color:'#93c5fd', sfx:'shoot_rifle' },
-    shotgun: { id:'shotgun', name:'S12K', dmg:18, range:310, rate:0.72, spread:0.24, speed:760,  mag:8,  pellets:5, color:'#fca5a5', sfx:'shoot_shotgun' },
-    rifle:   { id:'rifle',   name:'M416', dmg:26, range:660, rate:0.12, spread:0.035,speed:980,  mag:30, pellets:1, color:'#fcd34d', sfx:'shoot_rifle' },
-    sniper:  { id:'sniper',  name:'AWM',  dmg:95, range:1150,rate:1.10, spread:0.004,speed:1550, mag:5,  pellets:1, color:'#fde047', sfx:'shoot_sniper' }
+    fists:   { id:'fists',   name:'Fists', dmg:20, range:44,  rate:0.38, spread:0.2,  speed:0,    mag:0,  pellets:1, color:'#cbd5e1', sfx:'hit' },
+    pistol:  { id:'pistol',  name:'P92',   dmg:22, range:480, rate:0.28, spread:0.06, speed:820,  mag:15, pellets:1, color:'#93c5fd', sfx:'shoot_rifle' },
+    shotgun: { id:'shotgun', name:'S12K',  dmg:18, range:310, rate:0.72, spread:0.24, speed:760,  mag:8,  pellets:5, color:'#fca5a5', sfx:'shoot_shotgun' },
+    rifle:   { id:'rifle',   name:'M416',  dmg:26, range:660, rate:0.12, spread:0.035,speed:980,  mag:30, pellets:1, color:'#fcd34d', sfx:'shoot_rifle' },
+    sniper:  { id:'sniper',  name:'AWM',   dmg:95, range:1150,rate:1.10, spread:0.004,speed:1550, mag:5,  pellets:1, color:'#fde047', sfx:'shoot_sniper' }
   };
 
   const BOT_NAMES = [
@@ -490,8 +543,8 @@
 
   function renderHostPeers() {
     const el = document.getElementById('hostPlayersList');
-    const chips = [`<span class="p-chip">👑 ${nameInput.value}</span>`];
-    remotePeers.forEach(p => chips.push(`<span class="p-chip">🎮 ${p.name}</span>`));
+    const chips = [`<span class="p-chip">[HOST] ${nameInput.value}</span>`];
+    remotePeers.forEach(p => chips.push(`<span class="p-chip">${p.name}</span>`));
     el.innerHTML = chips.join('');
   }
 
@@ -521,7 +574,7 @@
         }
       } catch (_) {}
     };
-    ws.onerror = () => { if (!isHost) document.getElementById('joinStatus').textContent = '❌ تعذر الاتصال'; };
+    ws.onerror = () => { if (!isHost) document.getElementById('joinStatus').textContent = I18N[lang].connErr; };
   }
 
   const WORLD = 2400;
@@ -780,8 +833,8 @@
     for (let i = 0; i < 4; i++) particles.push({ x:target.x, y:target.y, vx:rand(-70,70), vy:rand(-70,70), life:0.25, maxLife:0.25, r:4, color:[0.95,0.2,0.2] });
     if (target.hp <= 0) {
       target.hp = 0; target.alive = false;
-      if (attacker) { attacker.kills++; addKillFeed(`${attacker.name} 🔫 ${target.name}`); }
-      else addKillFeed(`⚡ ${target.name}`);
+      if (attacker) { attacker.kills++; addKillFeed(`${attacker.name} >> ${target.name}`); }
+      else addKillFeed(`[ZONE] ${target.name}`);
       if (target.weapons[1]) spawnLoot(target.x + 12, target.y, target.weapons[1].id);
       spawnLoot(target.x - 12, target.y, 'medkit');
 
@@ -859,11 +912,11 @@
     document.getElementById('hpText').textContent = Math.ceil(player.hp);
     document.getElementById('hpFill').style.width = clamp((player.hp / player.maxHp) * 100, 0, 100) + '%';
     document.getElementById('armorFill').style.width = clamp(player.armor, 0, 100) + '%';
-    document.getElementById('armorText').textContent = '🛡️' + Math.ceil(player.armor);
+    document.getElementById('armorText').textContent = Math.ceil(player.armor);
     document.getElementById('healCount').textContent = player.heals;
     document.getElementById('nadeCount').textContent = player.nades;
     const curW = player.weapons[player.slot];
-    document.getElementById('ammoCount').textContent = curW && curW.mag ? `${curW.ammo}/${curW.reserve}` : '∞';
+    document.getElementById('ammoCount').textContent = curW && curW.mag ? `${curW.ammo}/${curW.reserve}` : 'INF';
     document.querySelectorAll('.w-slot').forEach((el, idx) => {
       el.classList.toggle('active', idx === player.slot);
       const w = player.weapons[idx];
@@ -873,7 +926,6 @@
     document.getElementById('btnProne').classList.toggle('active', player.stance === 'prone');
   }
 
-  // --- Distinct 3D Weapon Viewmodel ---
   function drawViewmodel3D(wid, bobX, bobY, reloadTilt) {
     engine3d.beginViewmodel(0.85);
     const rx = recoilKick * 0.45 - reloadTilt * 0.9;
@@ -898,7 +950,6 @@
       engine3d.drawMesh('cyl', 0.36 + bobX, ty + 0.16, tz - 0.02, Math.PI/2 + rx, ry, 0, 0.12, 0.45, 0.12, [0.05, 0.06, 0.08]);
       engine3d.drawMesh('box', 0.36 + bobX, ty + 0.16, tz - 0.25, rx, ry, 0, 0.09, 0.09, 0.03, [0.2, 0.85, 0.95], null, 0.8);
     } else {
-      // M416 Rifle
       engine3d.drawMesh('box', 0.36 + bobX, ty, tz, rx, ry, 0, 0.13, 0.16, 1.15, [0.14, 0.16, 0.2]);
       engine3d.drawMesh('box', 0.36 + bobX, ty - 0.16, tz + 0.06, rx, ry, 0, 0.09, 0.26, 0.14, [0.1, 0.11, 0.14]);
       engine3d.drawMesh('box', 0.36 + bobX, ty + 0.14, tz + 0.02, rx, ry, 0, 0.10, 0.09, 0.32, [0.06, 0.07, 0.09]);
@@ -954,27 +1005,20 @@
 
     engine3d.beginFrame(eye, target, fov, skyRgb);
 
-    // Solid Subdivided 3D Ground, River, Roads, Bridges
     engine3d.drawMesh('plane', WORLD/2, 0, WORLD/2, 0, 0, 0, WORLD, 1, WORLD, [1, 1, 1], isDesert ? 'sand' : 'grass');
     engine3d.drawMesh('plane', WORLD/2, 0.3, 1200, 0, 0, 0, WORLD, 1, 120, [0.15, 0.55, 0.85], 'water', 0.12);
     engine3d.drawMesh('plane', 1200, 0.4, WORLD/2, 0, 0, 0, 70, 1, WORLD, [0.22, 0.25, 0.3]);
     engine3d.drawMesh('plane', WORLD/2, 0.4, 507, 0, 0, 0, WORLD, 1, 54, [0.22, 0.25, 0.3]);
     [600, 1800].forEach(bx => engine3d.drawMesh('box', bx, 2.5, 1200, 0, 0, 0, 110, 5, 140, [0.42, 0.45, 0.5], 'brick'));
 
-    for (const c of clouds) {
-      engine3d.drawMesh('box', c.x, c.y, c.z, 0, 0, 0, c.sx, 14, c.sz, [0.96, 0.98, 1.0], null, 0.35);
-    }
+    for (const c of clouds) engine3d.drawMesh('box', c.x, c.y, c.z, 0, 0, 0, c.sx, 14, c.sz, [0.96, 0.98, 1.0], null, 0.35);
+    for (const b of buildings) engine3d.drawMesh('plane', b.x + b.w/2, 0.5, b.y + b.h/2, 0, 0, 0, b.w, 1, b.h, [0.35, 0.35, 0.38]);
 
-    for (const b of buildings) {
-      engine3d.drawMesh('plane', b.x + b.w/2, 0.5, b.y + b.h/2, 0, 0, 0, b.w, 1, b.h, [0.35, 0.35, 0.38]);
-    }
     for (const o of obstacles) {
       if (dist(player, o) > 1150) continue;
-      if (o.type === 'wall') {
-        engine3d.drawMesh('box', o.x + o.w/2, 28, o.y + o.h/2, 0, 0, 0, o.w, 56, o.h, [0.78, 0.80, 0.82], 'brick');
-      } else if (o.type === 'rock' && !o.hidden) {
-        engine3d.drawMesh('sphere', o.x, o.r * 0.45, o.y, 0, 0, 0, o.r * 1.8, o.r * 1.1, o.r * 1.8, [0.45, 0.47, 0.52]);
-      } else if (o.type === 'tree') {
+      if (o.type === 'wall') engine3d.drawMesh('box', o.x + o.w/2, 28, o.y + o.h/2, 0, 0, 0, o.w, 56, o.h, [0.78, 0.80, 0.82], 'brick');
+      else if (o.type === 'rock' && !o.hidden) engine3d.drawMesh('sphere', o.x, o.r * 0.45, o.y, 0, 0, 0, o.r * 1.8, o.r * 1.1, o.r * 1.8, [0.45, 0.47, 0.52]);
+      else if (o.type === 'tree') {
         engine3d.drawMesh('cyl', o.x, 18, o.y, 0, 0, 0, 10, 36, 10, [0.45, 0.28, 0.14], 'wood');
         engine3d.drawMesh('sphere', o.x, 42, o.y, 0, 0, 0, o.r * 2.1, o.r * 1.5, o.r * 2.1, isDesert ? [0.32, 0.4, 0.18] : [0.12, 0.42, 0.15]);
         engine3d.drawMesh('sphere', o.x, 56, o.y, 0, 0, 0, o.r * 1.4, o.r * 1.2, o.r * 1.4, isDesert ? [0.38, 0.46, 0.22] : [0.16, 0.52, 0.2]);
@@ -1049,7 +1093,6 @@
         octx.beginPath(); octx.arc(cx, cy, rad, 0, Math.PI*2);
         octx.strokeStyle = '#0f172a'; octx.lineWidth = 10; octx.stroke();
 
-        // Precision Sniper Reticle + Mildots
         octx.strokeStyle = 'rgba(15,23,42,0.9)'; octx.lineWidth = 1.5;
         octx.beginPath();
         octx.moveTo(cx - rad, cy); octx.lineTo(cx + rad, cy);
@@ -1188,7 +1231,6 @@
     }
 
     if (player.alive) {
-      // Jump physics
       if (player.zPos > 0 || player.vz !== 0) {
         player.zPos += player.vz * dt;
         player.vz -= 95 * dt;
@@ -1215,8 +1257,8 @@
       const lootBtn = document.getElementById('lootBtn');
       if (nearIdx >= 0) {
         const item = loots[nearIdx];
-        lootBtn.textContent = `${I18N[lang].pickup}: ${LOOT_NAMES[lang][item.kind] || item.kind}`;
-        lootBtn.style.display = 'block';
+        document.getElementById('lootTxt').textContent = `${I18N[lang].pickup}: ${LOOT_NAMES[lang][item.kind] || item.kind}`;
+        lootBtn.style.display = 'inline-flex';
         lootBtn.dataset.idx = nearIdx;
       } else lootBtn.style.display = 'none';
     }
@@ -1251,7 +1293,6 @@
       if (Math.hypot(e.x - zone.x, e.y - zone.y) > zone.r) damageEntity(e, (3 + zone.phase * 1.5) * dt, null);
     }
 
-    // Swept Sub-stepped Bullet Collision (Walls 100% Block Bullets!)
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i], steps = 5;
       const sx = (b.vx * dt) / steps, sy = (b.vy * dt) / steps;
@@ -1305,11 +1346,8 @@
     requestAnimationFrame(loop);
   }
 
-  // --- Controls ---
   function triggerJump() {
-    if (player && player.alive && player.zPos === 0) {
-      player.stance = 'stand'; player.vz = 36; updateHud();
-    }
+    if (player && player.alive && player.zPos === 0) { player.stance = 'stand'; player.vz = 36; updateHud(); }
   }
   function toggleStance(st) {
     if (!player || !player.alive) return;
@@ -1332,7 +1370,7 @@
     if (e.code === 'Digit3' && player.weapons[2]) { player.slot = 2; updateHud(); }
     if (e.code === 'KeyE' || e.code === 'KeyF') {
       const btn = document.getElementById('lootBtn');
-      if (btn.style.display === 'block') pickUpLoot(player, loots[+btn.dataset.idx], +btn.dataset.idx);
+      if (btn.style.display === 'inline-flex') pickUpLoot(player, loots[+btn.dataset.idx], +btn.dataset.idx);
     }
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
@@ -1450,7 +1488,7 @@
       document.getElementById('panelSolo').classList.toggle('active', mpMode === 'solo');
       document.getElementById('panelHost').classList.toggle('active', mpMode === 'host');
       document.getElementById('panelJoin').classList.toggle('active', mpMode === 'join');
-      document.getElementById('btnPlay').style.display = mpMode === 'join' ? 'none' : 'block';
+      document.getElementById('btnPlay').style.display = mpMode === 'join' ? 'none' : 'inline-flex';
     };
   });
 
@@ -1485,7 +1523,7 @@
   document.getElementById('hudQuit').onclick = () => { running = false; document.getElementById('hud').classList.remove('active'); document.getElementById('lobbyScreen').classList.add('active'); };
   document.getElementById('btnBackLobby').onclick = () => { document.getElementById('endScreen').classList.remove('active'); document.getElementById('lobbyScreen').classList.add('active'); };
   document.getElementById('btnShareRes').onclick = () => {
-    const msg = `Battlezone Royale v1.0.6 | Rank: ${document.getElementById('endRank').textContent} | Kills: ${document.getElementById('endKills').textContent}`;
+    const msg = `Battlezone Royale v1.0.7 | Rank: ${document.getElementById('endRank').textContent} | Kills: ${document.getElementById('endKills').textContent}`;
     if (window.AndroidBridge && window.AndroidBridge.copyToClipboard) window.AndroidBridge.copyToClipboard(msg);
     alert(I18N[lang].copied);
   };
